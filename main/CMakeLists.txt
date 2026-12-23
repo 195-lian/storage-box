@@ -1,0 +1,39 @@
+idf_component_register(
+    SRCS
+        "app_main.c"
+        "app_ui.c"
+        "app_ai_config.c"
+        "app_ai_client.c"
+        "app_admin.c"
+        "app_inventory.c"
+        "app_finder.c"
+        "app_assistant.c"
+        "app_network.cpp"
+        "ui_fonts/ui_font_10.c"
+        "ui_fonts/ui_font_12.c"
+        "ui_fonts/ui_font_b12.c"
+        "ui_fonts/ui_font_b14.c"
+        "ui_fonts/ui_font_b18.c"
+        "ui_fonts/ui_font_b20.c"
+        "ui_fonts/ui_font_b24.c"
+        "ui_fonts/ui_font_b30.c"
+        "ui_fonts/ui_font_b42.c"
+        "ui_fonts/ui_font_common15.c"
+    INCLUDE_DIRS "." "ui_fonts"
+    EMBED_TXTFILES "assets/admin.html"
+    REQUIRES box_bsp
+    PRIV_REQUIRES
+        esp_driver_gpio
+        esp_event
+        esp_http_client
+        esp_http_server
+        esp_lcd
+        esp_lvgl_port
+        esp_netif
+        esp_timer
+        esp_wifi
+        freertos
+        json
+        mbedtls
+        nvs_flash
+)

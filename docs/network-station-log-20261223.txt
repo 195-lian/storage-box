@@ -1,0 +1,10 @@
+I (739) box_app: ESP32元器件收纳盒 V1.1 driver bring-up
+I (1233) app_network: station mode started; saved SSID count=1
+I (1238) app_admin: LAN admin website ready at http://<station-ip>/ (port 80)
+I (1243) box_app: driver demo ready: display=ST7789 320x240, input=OK, LED=OK (touch not used)
+I (1243) box_app: SW3 raw level=0 (released should be 1; known board issue if 0)
+I (1254) box_app: BAT_SENSE: 0 mV (VBUS=1 CHRG_N=0)
+W (3650) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (3795) wifi:connected with Jiumu-2.4G, aid = 35, channel 1, BW20, bssid = 72:85:6c:16:d2:5c
+I (4846) esp_netif_handlers: sta ip: 192.168.110.99, mask: 255.255.255.0, gw: 192.168.110.1
+I (4847) WifiStation: Got IP: 192.168.110.99

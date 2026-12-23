@@ -1,0 +1,7 @@
+2026-12-23 device AI connection test on 192.168.110.99
+GET /api/config (key value never returned)
+{"base_url":"https://api.deepseek.com/v1","model":"deepseek-chat","api_key_set":true,"connected":true,"wifi_ssid":"Jiumu-2.4G","wifi_ip":"192.168.110.99","wifi_mode":"station",...}
+
+POST /api/test   (on-device HTTPS from ESP32-S3, no gateway)
+http=200 total=1.026742s
+{"success":true,"http_status":200,"latency_ms":900,"reply":"OK"}

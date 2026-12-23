@@ -1,0 +1,10 @@
+I (609) box_app: ESP32元器件收纳盒 V1.1 driver bring-up
+I (610) box_power: battery ADC GPIO1 ready (curve calibration=1)
+I (610) box_bsp: BSP safe state ready (ST7789 320x240 landscape, WS2812 GPIO4; touch disabled)
+I (877) box_display: ST7789 ready: native 240x320, landscape 320x240, SPI 40 MHz, backlight off
+I (878) box_input: BOOT(SW1/GPIO0) and USER(SW3/GPIO6) registered with espressif/button
+I (880) box_led: WS2812 strip ready: 24 pixels on GPIO4 via espressif/led_strip RMT
+I (882) LVGL: Starting LVGL task
+I (1003) box_app: driver demo ready: display=ST7789 320x240, input=OK, LED=OK (touch not used)
+I (1003) box_app: SW3 raw level=0 (released should be 1; known board issue if 0)
+I (1006) box_app: BAT_SENSE: 0 mV (VBUS=1 CHRG_N=0)

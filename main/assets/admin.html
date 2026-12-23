@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>收纳盒 AI 助手</title>
+  <style>
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { margin: 0; background: #0b1220; color: #e7eef8; }
+    main { max-width: 680px; margin: 0 auto; padding: 22px 16px 36px; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    h2 { font-size: 19px; margin: 0 0 4px; }
+    .sub { color: #9fb3c8; margin: 0 0 18px; }
+    .card { background: #152131; border: 1px solid #2a3b50; border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .status { color: #8fe3b0; }
+    .bad { color: #ff9b9b; }
+    label { display: block; color: #b8cbe0; margin: 14px 0 6px; font-size: 14px; }
+    input[type=text], input[type=password], input[type=url], textarea {
+      box-sizing: border-box; width: 100%; padding: 12px; border-radius: 9px;
+      border: 1px solid #3b5068; background: #0d1623; color: #f2f6fb; font-size: 16px;
+    }
+    textarea { min-height: 280px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+    .hint { color: #8499af; font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+    button { border: 0; border-radius: 9px; padding: 12px 16px; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: .55; }
+    #save { background: #2f81f7; color: white; margin-top: 18px; width: 100%; }
+    #test { background: #2a6b55; color: #e3fff3; width: 100%; margin-top: 9px; }
+    #wifiReset { background: #513647; color: #ffd5dc; width: 100%; margin-top: 6px; }
+    #saveInventory { background: #2a6b55; color: #e3fff3; margin-top: 10px; width: 100%; }
+    .askrow { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+    .askrow input { min-width: 0; flex: 1; }
+    .askrow button { white-space: nowrap; background: #2f81f7; color: #fff; }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #b8cbe0; }
+    .resultName { font-size: 21px; font-weight: 700; margin-top: 6px; }
+    .resultModel { color: #8fe3b0; font-size: 17px; margin: 3px 0 10px; }
+    .kv { display: grid; grid-template-columns: 86px 1fr; gap: 6px 10px; font-size: 15px; }
+    .kv span:nth-child(odd) { color: #8ba4bc; }
+    code { color: #b7d9ff; }
+    summary { font-weight: 700; cursor: pointer; }
+    #message { min-height: 24px; margin-top: 12px; font-weight: 600; }
+    a { color: #7cc4ff; }
+
+    .chatlog { display: flex; flex-direction: column; gap: 9px; max-height: 420px; overflow-y: auto;
+      margin: 12px 0 4px; padding: 4px 2px 8px; scroll-behavior: smooth; }
+    .bubble { max-width: 92%; padding: 10px 12px; border-radius: 13px; line-height: 1.55; font-size: 15px;
+      white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bubble.user { align-self: flex-end; background: #234d7b; color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.assistant { align-self: flex-start; background: #122c28; border: 1px solid #245d50;
+      color: #e7fff5; border-bottom-left-radius: 4px; }
+    .bubble.pending { border-color: #927443; background: #2a261d; }
+    .bubble.local { background: #182b42; border-color: #31526f; color: #dcecff; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+    button.quick { padding: 7px 10px; font-size: 12px; border-radius: 16px; background: #1e344a;
+      color: #b9d6ef; border: 1px solid #2d4e6a; }
+    button.small { padding: 7px 11px; font-size: 12px; margin-top: 6px; background: #243449; color: #bdd0e4; }
+    .chat-actions { display: flex; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
+    button.confirm-delete { background: #8b3542; color: #ffe9ed; padding: 8px 12px; font-size: 13px; }
+    button.cancel { background: #27384a; color: #c4d3e4; padding: 8px 12px; font-size: 13px; }
+    .find-card { margin-top: 9px; padding-top: 9px; border-top: 1px solid #2a5b51; }
+    .find-card .resultName { font-size: 18px; margin-top: 0; }
+    .find-card .resultModel { font-size: 15px; }
+    .find-card .kv { font-size: 13px; grid-template-columns: 64px 1fr; }
+    .manual-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .manual-item { display: flex; align-items: center; gap: 10px; background: #0f1e30; border: 1px solid #243b54;
+      border-radius: 10px; padding: 10px; }
+    .manual-text { min-width: 0; flex: 1; }
+    .manual-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+    .manual-meta { color: #94aec6; font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
+    .manual-slot { background: #103a34; color: #78f0c2; border: 1px solid #2f7867; border-radius: 8px;
+      min-width: 43px; padding: 7px 9px; text-align: center; font-size: 18px; font-weight: 800; }
+    button.locate { background: #2f81f7; color: #fff; padding: 9px 11px; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ESP32 元器件收纳盒</h1>
+  <p class="sub">AI 助手 · 手机端局域网控制台</p>
+
+  <section class="card">
+    <div id="status" class="status">正在读取设备状态…</div>
+    <p class="hint">页面在设备内运行，没有外部 CDN。AI 用自然语言找料和管理库存；AI 不可用时，下面的本地手动查找仍然能用。</p>
+  </section>
+
+  <section class="card">
+    <h2>AI 助手</h2>
+    <p class="hint">直接说话里的文字就行：可以找料、报入库、报用量、移格位。比如“新到 5 颗 STM32，放在 A1”或“用了 2 颗 STM32”。AI 只负责理解，最终库存由 ESP32 本地校验并保存。</p>
+    <div id="chatLog" class="chatlog" aria-live="polite"></div>
+    <div id="quickExamples" class="quick-row"></div>
+    <div class="askrow">
+      <input id="chatInput" type="text" maxlength="100" placeholder="对 AI 说：帮我找 STM32F103C8T6" autocomplete="off">
+      <button id="chatSend" type="button">发送</button>
+    </div>
+    <button id="clearChat" class="small" type="button">清空对话</button>
+  </section>
+
+  <section class="card" id="manualCard">
+    <h2>手动查找 <span class="hint" style="font-weight:400">/ 不调用 AI</span></h2>
+    <p class="hint">库存数据已从设备读取到本页。断网、API Key 失效或模型故障时，这里仍可搜索并定位。输入关键词会即时过滤本地库存，不消耗 AI 额度。</p>
+    <div class="askrow">
+      <input id="manualQuery" type="text" maxlength="80" placeholder="型号、名称、封装、参数或格位" autocomplete="off">
+      <button id="manualSearch" type="button">查找</button>
+    </div>
+    <div id="manualMessage" class="hint"></div>
+    <div id="manualResults" class="manual-list"></div>
+  </section>
+
+  <details class="card">
+    <summary>高级：库存数据（JSON 备份 / 修复）</summary>
+    <p class="hint">日常库存交给上面的 AI 助手；这里只用于备份、恢复或修复异常数据。当前最多 32 项。<code>led_index</code> 是灯带像素（0–299，未分配填 -1）。</p>
+    <textarea id="inventoryJson" spellcheck="false" aria-label="库存 JSON"></textarea>
+    <button id="saveInventory" type="button">保存库存 JSON</button>
+    <div id="inventoryMessage" role="status" class="hint"></div>
+  </details>
+
+  <form id="configForm" class="card" autocomplete="off">
+    <h2>模型设置</h2>
+    <label for="baseUrl">API 地址（OpenAI 兼容接口）</label>
+    <input id="baseUrl" type="url" required placeholder="https://api.deepseek.com/v1">
+    <p class="hint">必须包含版本路径，例如 https://api.deepseek.com/v1。支持 http 仅用于可信局域网内本地模型。</p>
+
+    <label for="model">模型名称</label>
+    <input id="model" type="text" required placeholder="deepseek-chat">
+
+    <label for="apiKey">API Key</label>
+    <input id="apiKey" type="password" autocomplete="new-password" placeholder="尚未设置">
+    <div class="row"><input id="clearKey" type="checkbox"><span>清除已保存的 API Key</span></div>
+    <p class="hint">留空表示保持当前 Key 不变。保存后，后续 AI 请求直接读取新配置，无需重新烧录。页面不会回显完整 Key。</p>
+
+    <button id="save" type="submit">保存配置</button>
+    <button id="test" type="button">用已保存的配置测试模型连接</button>
+    <p class="hint">测试会向当前保存的 API 地址和模型发送一次极短的“ping”。修改字段后请先保存再测试。</p>
+    <div id="message" role="status"></div>
+  </form>
+
+  <section class="card">
+    <strong>重新配网</strong>
+    <p class="hint">只清除已保存的 Wi‑Fi 凭据，保留 AI 配置和库存。设备会重启并重新发出 <code>Box-XXXX</code> 热点，手机连接后打开 <code>http://192.168.4.1</code>。</p>
+    <button id="wifiReset" type="button">清除 Wi‑Fi 并进入配网</button>
+    <div id="wifiMessage" role="status" class="hint"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+/* ---------------- AI conversation ---------------- */
+const CHAT_KEY = 'boxAssistantHistoryV1';
+let chatHistory = [];
+let chatBusy = false;
+const examples = [
+  '帮我找 STM32F103C8T6',
+  '新到 5 颗 STM32F103C8T6，放在 A1',
+  '用了 2 颗 STM32F103C8T6',
+  '3.3V 稳压芯片在哪？'
+];
+
+function loadChatHistory() {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (Array.isArray(data)) chatHistory = data.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-20);
+    }
+  } catch (_) { chatHistory = []; }
+  for (const message of chatHistory) addBubble(message.role, message.content, false);
+  if (!chatHistory.length) addBubble('assistant', '你好，我是收纳盒 AI 助手。\n可以让我找料，也可以告诉我“新到 5 颗 STM32，放在 A1”或“用了 2 颗 STM32”，我来记账。', false);
+}
+
+function saveChatHistory() {
+  try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatHistory)); } catch (_) {}
+}
+
+function addBubble(role, text, remember = true) {
+  const el = document.createElement('div');
+  el.className = 'bubble ' + (role === 'user' ? 'user' : role === 'local' ? 'local' : 'assistant');
+  el.textContent = text;
+  $('chatLog').appendChild(el);
+  if (remember && role !== 'local') {
+    chatHistory.push({role, content: text});
+    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+    saveChatHistory();
+  }
+  $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  return el;
+}
+
+function renderFindCard(matches, d) {
+  if (!matches || !matches.length) return null;
+  const p = matches[0];
+  const ledText = d.led_applied
+    ? `LED 像素 ${d.led_index} 收到点亮命令`
+    : (d.led_index < 0 ? '未分配灯带像素' : `LED 命令异常：${d.led_error || 'unknown'}`);
+  const box = document.createElement('div');
+  box.className = 'find-card';
+  box.innerHTML =
+    `<div class="resultName">${esc(p.name)}</div>` +
+    `<div class="resultModel">${esc(p.model)}</div>` +
+    `<div class="kv">` +
+    `<span>格位</span><span><strong>${esc(p.slot || '-')}</strong></span>` +
+    `<span>封装</span><span>${esc(p.package || '-')}</span>` +
+    `<span>库存</span><span>${esc(p.quantity)}（最低 ${esc(p.min_quantity)}）</span>` +
+    `<span>参数</span><span>${esc(p.value || '-')}</span>` +
+    `<span>灯带</span><span>${esc(ledText)}</span>` +
+    (matches.length > 1 ? `<span>其他候选</span><span>${esc(matches.slice(1).map(x => x.model).join('、'))}</span>` : '') +
+    `</div>`;
+  return box;
+}
+
+async function sendAssistant(text) {
+  const message = (text ?? $('chatInput').value).trim();
+  if (!message || chatBusy) return;
+  chatBusy = true;
+  $('chatSend').disabled = true;
+  $('chatInput').value = '';
+  const history = chatHistory.slice(-8).map(m => ({role: m.role, content: m.content}));
+  addBubble('user', message);
+  const thinking = addBubble('assistant', 'AI 正在思考…', false);
+  try {
+    const res = await fetch('/api/assistant', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message, history})
+    });
+    let d;
+    try { d = await res.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + res.status + '）'); }
+    if (!d.reply && !d.error) throw new Error('AI 返回空响应');
+    const finalText = d.reply || d.error;
+    thinking.textContent = finalText;
+    if (d.success) {
+      chatHistory.push({role: 'assistant', content: finalText});
+      saveChatHistory();
+      if (d.action === 'find' && d.matches && d.matches.length) {
+        const card = renderFindCard(d.matches, d);
+        if (card) thinking.appendChild(card);
+      }
+      if (d.requires_confirmation && d.pending_delete_id) {
+        thinking.classList.add('pending');
+        const actions = document.createElement('div');
+        actions.className = 'chat-actions';
+        const confirm = document.createElement('button');
+        confirm.type = 'button'; confirm.className = 'confirm-delete'; confirm.textContent = '确认删除';
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'cancel'; cancel.textContent = '取消';
+        confirm.onclick = async () => {
+          confirm.disabled = true; cancel.disabled = true;
+          try {
+            const r = await fetch('/api/assistant/confirm-delete', {method: 'POST',
+              headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: d.pending_delete_id})});
+            const x = await r.json();
+            if (!x.success) throw new Error(x.error || '删除失败');
+            addBubble('assistant', x.reply || '已删除。');
+            actions.remove();
+            await loadInventory(true);
+            renderManual();
+          } catch (e) { addBubble('assistant', '删除失败：' + (e.message || e)); }
+        };
+        cancel.onclick = () => { actions.remove(); addBubble('assistant', '好的，已取消删除。'); };
+        actions.append(confirm, cancel); thinking.appendChild(actions);
+      }
+      if (d.changed) { await loadInventory(true); renderManual(); }
+    } else {
+      thinking.classList.add('pending');
+      chatHistory.push({role: 'assistant', content: finalText});
+      saveChatHistory();
+      if (d.fallback === 'manual') $('manualQuery').focus();
+    }
+  } catch (e) {
+    thinking.textContent = 'AI 请求失败：' + (e.message || e) + '\n请稍后重试，或在下方“手动查找”中直接搜索本地库存。';
+  } finally {
+    chatBusy = false; $('chatSend').disabled = false; $('chatInput').focus();
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  }
+}
+
+$('chatSend').addEventListener('click', () => sendAssistant());
+$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAssistant(); });
+$('clearChat').addEventListener('click', () => {
+  chatHistory = []; saveChatHistory(); $('chatLog').innerHTML = '';
+  addBubble('assistant', '对话已清空。要找到什么？', false);
+});
+for (const example of examples) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'quick'; b.textContent = example;
+  b.addEventListener('click', () => { $('chatInput').value = example; $('chatInput').focus(); });
+  $('quickExamples').appendChild(b);
+}
+
+/* ---------------- Manual local search fallback ---------------- */
+let inventoryItems = [];
+
+function renderManual() {
+  const raw = $('manualQuery').value.trim().toLowerCase();
+  const terms = raw ? raw.split(/\s+/).filter(Boolean) : [];
+  const items = inventoryItems.filter(item => {
+    if (!terms.length) return true;
+    const hay = [item.id, item.name, item.model, item.package, item.value, item.slot].join(' ').toLowerCase();
+    return terms.every(term => hay.includes(term));
+  });
+  $('manualMessage').textContent = `本地库存 ${inventoryItems.length} 项，匹配 ${items.length} 项（不调用 AI）`;
+  if (!items.length) {
+    $('manualResults').innerHTML = '<p class="hint">没有匹配的本地物料。</p>';
+    return;
+  }
+  $('manualResults').innerHTML = items.map(item =>
+    `<div class="manual-item">` +
+    `<div class="manual-slot">${esc(item.slot || '-')}</div>` +
+    `<div class="manual-text"><div class="manual-title">${esc(item.model || item.name)}</div>` +
+    `<div class="manual-meta">${esc(item.name)} · ${esc(item.package || '-')} · 数量 ${esc(item.quantity)} · LED #${esc(item.led_index)}</div></div>` +
+    `<button type="button" class="locate" data-id="${esc(item.id)}">定位</button>` +
+    `</div>`
+  ).join('');
+}
+
+$('manualResults').addEventListener('click', async event => {
+  const button = event.target.closest('button.locate');
+  if (!button) return;
+  button.disabled = true;
+  $('manualMessage').textContent = '正在让设备显示并定位…';
+  try {
+    const res = await fetch('/api/locate', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: button.dataset.id})});
+    const d = await res.json();
+    if (!d.success) throw new Error(d.error || '定位失败');
+    const item = d.item;
+    $('manualMessage').textContent = `已定位 ${item.model}：格位 ${item.slot || '-'}，屏幕已经显示。` +
+      (d.led_applied ? ` LED 像素 ${d.led_index} 已收到命令。` : ` LED 命令：${d.led_error || '未分配'}。`);
+  } catch (e) {
+    $('manualMessage').textContent = '定位失败：' + (e.message || e);
+  } finally { button.disabled = false; }
+});
+$('manualQuery').addEventListener('input', renderManual);
+$('manualSearch').addEventListener('click', renderManual);
+
+/* ---------------- Settings, backup and Wi-Fi ---------------- */
+const form = $('configForm');
+let savedKeySet = false;
+
+async function loadConfig() {
+  try {
+    const res = await fetch('/api/config', {cache: 'no-store'});
+    const d = await res.json();
+    $('baseUrl').value = d.base_url || '';
+    $('model').value = d.model || '';
+    savedKeySet = !!d.api_key_set;
+    $('apiKey').value = '';
+    $('apiKey').placeholder = savedKeySet ? '已保存（留空保持当前 Key）' : '尚未设置';
+    $('clearKey').checked = false;
+    const state = $('status');
+    if (d.connected) {
+      state.className = 'status';
+      state.textContent = `Wi-Fi 已连接：${d.wifi_ssid} · IP ${d.wifi_ip} · API Key ${savedKeySet ? '已设置' : '未设置'}`;
+    } else {
+      state.className = 'bad';
+      state.textContent = `Wi-Fi 未连接 · API Key ${savedKeySet ? '已设置' : '未设置'}`;
+    }
+  } catch (e) {
+    $('status').className = 'bad'; $('status').textContent = '读取配置失败：' + e;
+  }
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  $('save').disabled = true; $('message').textContent = '正在保存…'; $('message').style.color = '#b8cbe0';
+  const payload = {base_url: $('baseUrl').value.trim(), model: $('model').value.trim(), api_key: $('apiKey').value};
+  if ($('clearKey').checked) payload.clear_api_key = true;
+  try {
+    const res = await fetch('/api/config', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    const d = await res.json();
+    if (!res.ok || !d.success) throw new Error(d.error || '保存失败');
+    $('message').style.color = '#8fe3b0'; $('message').textContent = d.message || '已保存';
+    $('apiKey').value = ''; await loadConfig();
+  } catch (e) { $('message').style.color = '#ff9b9b'; $('message').textContent = e.message || String(e); }
+  finally { $('save').disabled = false; }
+});
+
+$('test').addEventListener('click', async () => {
+  $('test').disabled = true; $('message').style.color = '#b8cbe0'; $('message').textContent = '正在向模型发送测试请求（最多约 25 秒）…';
+  try {
+    const res = await fetch('/api/test', {method: 'POST'}); const d = await res.json();
+    if (!d.success) throw new Error(`${d.error || '连接失败'}${d.http_status ? '（HTTP ' + d.http_status + '）' : ''}`);
+    $('message').style.color = '#8fe3b0'; $('message').textContent = `模型连接成功 · ${d.latency_ms} ms · 返回：${d.reply}`;
+  } catch (e) { $('message').style.color = '#ff9b9b'; $('message').textContent = e.message || String(e); }
+  finally { $('test').disabled = false; }
+});
+
+$('wifiReset').addEventListener('click', async () => {
+  if (!confirm('确定清除 Wi-Fi 配置并重启进入配网模式吗？AI 配置和库存会保留。')) return;
+  $('wifiMessage').textContent = '正在清除 Wi-Fi 并重启…';
+  try {
+    const res = await fetch('/api/wifi/reset', {method: 'POST'}); const d = await res.json();
+    $('wifiMessage').textContent = d.message || '设备正在重启进入配网模式';
+  } catch (e) { $('wifiMessage').textContent = '请求已发送；设备可能正在重启。'; }
+});
+
+async function loadInventory(fillTextarea = false) {
+  try {
+    const res = await fetch('/api/inventory', {cache: 'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    inventoryItems = (d && Array.isArray(d.items)) ? d.items : [];
+    if (fillTextarea) $('inventoryJson').value = JSON.stringify(d, null, 2);
+    $('inventoryMessage').textContent = `当前本地库存：${inventoryItems.length} 项`;
+    renderManual();
+  } catch (e) { $('inventoryMessage').textContent = '读取库存失败：' + e; }
+}
+
+$('saveInventory').addEventListener('click', async () => {
+  $('inventoryMessage').textContent = '正在校验并保存库存…';
+  try {
+    const payload = JSON.parse($('inventoryJson').value);
+    const res = await fetch('/api/inventory', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    const d = await res.json();
+    if (!res.ok || !d.success) throw new Error(d.error || '保存失败');
+    $('inventoryMessage').textContent = `已保存 ${d.count} 项到设备`;
+    await loadInventory(true); renderManual();
+  } catch (e) { $('inventoryMessage').textContent = '保存失败：' + (e.message || e); }
+});
+
+loadChatHistory();
+loadConfig();
+loadInventory(true);
+</script>
+</body>
+</html>

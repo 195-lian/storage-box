@@ -1,0 +1,8 @@
+I (739) box_app: ESP32元器件收纳盒 V1.1 driver bring-up
+I (1270) wifi:mode : sta (3c:dc:75:71:23:14) + softAP (3c:dc:75:71:23:15)
+I (1275) WifiConfigurationAp: Access Point started with SSID Box-2315
+I (1280) WifiConfigurationAp: Web server started
+I (1281) app_network: provisioning AP: SSID=Box-2315 URL=http://192.168.4.1
+I (1291) box_app: driver demo ready: display=ST7789 320x240, input=OK, LED=OK (touch not used)
+I (1292) box_app: SW3 raw level=0 (released should be 1; known board issue if 0)
+I (1304) box_app: BAT_SENSE: 0 mV (VBUS=1 CHRG_N=0)

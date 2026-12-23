@@ -1,0 +1,31 @@
+AI find closed-loop validation on 2026-12-23 (ESP32-S3 box at 192.168.110.99)
+Final app SHA-256: 450ccef2f59689a01dcff6e584ae9fbe09f4eb5e704ec22dbd05ba06f695140e
+
+GET /api/inventory -> 200, six illustrative items:
+stm32f103c8t6 | STM32F103C8T6 | LQFP-48 | qty 5 | slot A1 | led 0
+esp32s3-wroom1 | ESP32-S3-WROOM-1-N16R8 | MODULE | qty 2 | slot A2 | led 1
+ne555d | NE555D | SOP-8 | qty 10 | slot A3 | led 2
+ams1117-3v3 | AMS1117-3.3 | SOT-223 | qty 20 | slot B1 | led 8
+bq24074 | BQ24074RGTR | VQFN-16 | qty 3 | slot B2 | led 9
+tps63070 | TPS63070RNMR | VQFN-15 | qty 2 | slot C1 | led 16
+
+POST /api/find {"query":"帮我找 STM32F103C8T6"}
+HTTP 200 in 1.40 s, model latency 1240 ms; HTTP 200 from model API.
+model reply: {"matches":["stm32f103c8t6"],"message":"STM32F103C8T6 Blue Pill matches your request"}
+local result: LQFP-48, qty 5, slot A1, led_index 0; led_applied true.
+
+POST /api/find {"query":"找那个 3.3V 的稳压芯片"}
+found true, match ids ["ams1117-3v3"], led_index 8, led_applied true.
+
+POST /api/find {"query":"有没有555定时器"}
+found true, match ids ["ne555d"], led_index 2, led_applied true.
+
+POST /api/find {"query":"找 TPS61088 升压芯片"}
+found false, matches [], led_index -1, led_applied false.
+
+POST /api/inventory with the six items -> {"success":true,"count":6}
+Reset device, GET /api/inventory -> byte-identical JSON; Wi-Fi/API config still present.
+POST invalid inventory (negative quantity, led_index 999) -> HTTP 400 rejected.
+
+NOT VERIFIED: physical LED strip light (J3 not connected); final screen pixels were not
+visually inspected by the agent. API path and firmware command path both succeeded.
