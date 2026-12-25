@@ -163,7 +163,7 @@ static esp_err_t api_wifi_reset_post(httpd_req_t *req)
      * base URL/model/API key in namespace ai_cfg are intentionally preserved.
      */
     const esp_err_t err = send_json_text(
-        req, "{\"success\":true,\"message\":\"已清除 Wi-Fi 配置，设备正在重启进入配网模式\"}");
+        req, "{\"success\":true,\"message\":\"设备正在重启进入配网模式，已保存的 Wi-Fi 列表会保留\"}");
     app_network_request_reprovision();
     return err;
 }

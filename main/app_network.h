@@ -36,8 +36,9 @@ void app_network_tick(void);
 void app_network_get_info(app_network_info_t *info);
 
 /*
- * Forget only saved Wi-Fi credentials (AI settings stay intact), then restart
- * into the SoftAP provisioning mode. Safe from the button task or HTTP task.
+ * Restart into the SoftAP provisioning mode without deleting the saved Wi-Fi
+ * list. The new network is added to the list (the component keeps up to ten),
+ * and the next boot returns to STA mode. Safe from the button or HTTP task.
  */
 void app_network_request_reprovision(void);
 

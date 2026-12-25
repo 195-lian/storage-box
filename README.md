@@ -78,8 +78,8 @@ J3 灯带尚未接线，定位命令路径已验证，但灯珠实际发光需�
 
 测试页（320×240 横屏）：蓝底标题 `BOX V1.1 DRIVER BRING-UP`、四个大色块
 RED/GREEN/BLUE/WHITE、BOOT 单击计数、Battery/VBUS/CHG 行、组件状态文字。
-SW1 单击会依次把背光切到 60→30→100%；**SW1 长按 3 秒**清除 Wi‑Fi 凭据并重启进入配网
-（AI 配置保留）。触摸不参与。
+SW1 单击会依次把背光切到 60→30→100%；**SW1 长按 3 秒**保留已保存网络并重启进入
+一次性的配网 AP（AI 配置和库存保留）。触摸不参与。
 
 ## Wi-Fi 配网与局域网 AI 配置网站
 
@@ -96,8 +96,20 @@ SW1 单击会依次把背光切到 60→30→100%；**SW1 长按 3 秒**清除 W
    *配置为本地 HTTP、无登录口令*，只适合可信家庭局域网；任何同网段设备都能修改配置。
    这不是公网服务，请勿在路由器上把该端口暴露到外网。
 
-设备保存的 Wi‑Fi 凭据在 NVS 的 `wifi` 命名空间；重新配网可长按 SW1 3 秒，或在
-配置网页底部点击“清除 Wi‑Fi 并进入配网”（只清 Wi‑Fi，保留 AI 配置）。
+设备保存的 Wi‑Fi 凭据在 NVS 的 `wifi` 命名空间，底层 `78/esp-wifi-connect` 的
+`SsidManager` 最多保存 **10** 个网络。启动时只要已保存列表非空，固件只进入 STA 模式：
+Wi‑Fi 组件扫描并按信号强弱把可见的已保存网络放入连接队列；一个网络连续失败 5 次后
+尝试下一个，全部失败则每 10 秒重新扫描，**不会主动切回配网 AP**。
+
+要新增/切换 Wi‑Fi（不清除旧网络）：
+
+- 长按 **SW1 3 秒**，或在设备配置网页底部点击“进入 Wi‑Fi 配网（保留已保存网络）”；
+- 固件把 NVS `box_net/force_ap=1`（一次性标志）写入后重启；下一次启动即使已有网络也
+  临时进入 `Box-XXXX` 配网页；标志在启动时消费，所以成功添加网络自动重启后会回到 STA；
+  若中途断电，再启动也会回到已有网络列表的 STA 模式；
+- 手机连 `Box-XXXX` 打开 `http://192.168.4.1` 添加新网络；底层 `WifiConfigurationAp`
+  的已保存网络列表也可删除/设默认。新网络 `AddSsid` 加入列表，最多 10 个。
+- 不再用 `SsidManager::Clear()` 清空列表。只有启动时列表为空才会免手工直接进入常驻配网 AP。
 
 ### AI 配置（NVS `ai_cfg`，热更新）
 
@@ -113,7 +125,8 @@ SW1 单击会依次把背光切到 60→30→100%；**SW1 长按 3 秒**清除 W
 - `POST /api/config` JSON：`{"base_url":"...","model":"...","api_key":"..."}`
   - `api_key` 省略或空字符串 = 保持原 Key；`clear_api_key:true` = 清除 Key；
   - 校验 URL 协议、长度、非空；保存到 NVS 并立即生效，无需重新烧录/重启。
-- `POST /api/wifi/reset` → 清除 Wi‑Fi 后重启进入 `Box-XXXX` 配网（AI 配置保留）。
+- `POST /api/wifi/reset`（接口名保留兼容）→ 不清 Wi‑Fi 列表，写一次性配网标志后重启；
+  已保存网络、AI 配置和库存都保留。
 - `POST /api/test` → 用当前已保存的 base_url/model/API Key 向 OpenAI 兼容
   `chat/completions` 发送一次极短探针（`max_tokens=8`），返回 HTTP 状态、耗时、回复或错误；
   HTTPS 使用 ESP-IDF 证书束，不跳过证书校验；API Key 不写日志/不回显。
@@ -283,6 +296,18 @@ PSRAM：8 MB octal 80 MHz；FreeRTOS tick 1 kHz。
     重试即成功；已加代码自动重试一次，失败时网页提示使用本地手动查找。
   - 本页实测记录与截图：`docs/ui-v2-actual/08_assistant_page.png`、
     `09`（手动查找卡片）以及 `/tmp` 生成后拷入的实际屏幕截图 `07_manual_locate.png`。
+- 2026-12-25 Wi‑Fi 多网络/非破坏性配网验证（最终应用镜像 SHA-256
+  `53cae9bc01904cc1ce0648fae9d5ee8dc3b6ce38258e58fb489335e28a7dc72d`）：
+  - 修改 `app_network_request_reprovision()`：不再 `SsidManager::Clear()`，而是写
+    `box_net/force_ap=1` 的一次性标志；`app_network_start()` 仅列表为空或该标志为真时开 AP。
+  - 实机有 1 个已保存 SSID 时：启动日志 `station mode started; saved SSID count=1`，
+    自动连接 `Jiumu-2.4G` 并取得局域网地址（该次为 `192.168.110.71`）。
+  - 调用新版 `/api/wifi/reset` 后重启日志：`provisioning AP: SSID=Box-2315 URL=... 
+    saved_networks=1 (one-shot request, list kept)`；未重新提交 Wi‑Fi，直接复位后再次启动：
+    `station mode started; saved SSID count=1` → 重新连上原 Wi‑Fi。证明配网入口保留旧网络，
+    且标志不会让设备每次启动都进配网。
+  - 本次没有第二组可用 Wi‑Fi 凭证做实机失败切换；10 份存储及“失败 5 次换下一个”来自
+    `78/esp-wifi-connect 2.6.2` 的 `SsidManager`/`WifiStation` 已编译代码路径。
 - 之前用自检测试固件已经验证（同一块 11401）：背光 25/50/100/0% 可见变化、
   触摸控制器 ACK、SW2 复位、SW4 断电重启。那套测试固件和结果保留在
   `storage-box-test/`，不作为首版产品代码。

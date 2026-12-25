@@ -133,9 +133,9 @@
   </form>
 
   <section class="card">
-    <strong>重新配网</strong>
-    <p class="hint">只清除已保存的 Wi‑Fi 凭据，保留 AI 配置和库存。设备会重启并重新发出 <code>Box-XXXX</code> 热点，手机连接后打开 <code>http://192.168.4.1</code>。</p>
-    <button id="wifiReset" type="button">清除 Wi‑Fi 并进入配网</button>
+    <strong>添加 Wi‑Fi / 重新配网</strong>
+    <p class="hint">保留已保存的网络和 AI 配置、库存。设备会重启并发出 <code>Box-XXXX</code> 热点，手机连接后打开 <code>http://192.168.4.1</code> 添加新网络。已保存列表最多 10 个；启动时不会主动进入配网，只有所有已保存网络都连不上时仍留在 STA 重试。</p>
+    <button id="wifiReset" type="button">进入 Wi‑Fi 配网（保留已保存网络）</button>
     <div id="wifiMessage" role="status" class="hint"></div>
   </section>
 </main>
@@ -382,8 +382,8 @@ $('test').addEventListener('click', async () => {
 });
 
 $('wifiReset').addEventListener('click', async () => {
-  if (!confirm('确定清除 Wi-Fi 配置并重启进入配网模式吗？AI 配置和库存会保留。')) return;
-  $('wifiMessage').textContent = '正在清除 Wi-Fi 并重启…';
+  if (!confirm('确定重启进入配网模式吗？已保存的 Wi-Fi、AI 配置和库存都会保留。')) return;
+  $('wifiMessage').textContent = '正在进入配网模式…';
   try {
     const res = await fetch('/api/wifi/reset', {method: 'POST'}); const d = await res.json();
     $('wifiMessage').textContent = d.message || '设备正在重启进入配网模式';

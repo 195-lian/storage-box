@@ -11,6 +11,7 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "nvs.h"
 #include "ssid_manager.h"
 #include "wifi_configuration_ap.h"
 #include "wifi_station.h"
@@ -22,6 +23,37 @@ static app_network_mode_t s_mode = APP_NETWORK_MODE_CONFIG_AP;
 static bool s_admin_started;
 static bool s_sntp_started;
 
+#define NET_CFG_NAMESPACE "box_net"
+#define NET_CFG_FORCE_AP_KEY "force_ap"
+
+static bool take_force_ap_request(void)
+{
+    nvs_handle_t nvs;
+    if (nvs_open(NET_CFG_NAMESPACE, NVS_READONLY, &nvs) != ESP_OK) return false;
+    uint8_t requested = 0;
+    const esp_err_t err = nvs_get_u8(nvs, NET_CFG_FORCE_AP_KEY, &requested);
+    nvs_close(nvs);
+    if (err != ESP_OK || requested == 0) return false;
+    /* One-shot: after this boot the next power cycle returns to STA. */
+    if (nvs_open(NET_CFG_NAMESPACE, NVS_READWRITE, &nvs) == ESP_OK) {
+        (void)nvs_erase_key(nvs, NET_CFG_FORCE_AP_KEY);
+        (void)nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    return true;
+}
+
+static esp_err_t set_force_ap_request(void)
+{
+    nvs_handle_t nvs;
+    esp_err_t err = nvs_open(NET_CFG_NAMESPACE, NVS_READWRITE, &nvs);
+    if (err != ESP_OK) return err;
+    err = nvs_set_u8(nvs, NET_CFG_FORCE_AP_KEY, 1);
+    if (err == ESP_OK) err = nvs_commit(nvs);
+    nvs_close(nvs);
+    return err;
+}
+
 extern "C" esp_err_t app_network_start(void)
 {
     if (s_started) return ESP_OK;
@@ -32,16 +64,18 @@ extern "C" esp_err_t app_network_start(void)
         return err;
     }
 
+    const bool force_ap = take_force_ap_request();
     auto &ssids = SsidManager::GetInstance().GetSsidList();
-    if (ssids.empty()) {
+    if (ssids.empty() || force_ap) {
         s_mode = APP_NETWORK_MODE_CONFIG_AP;
         auto &ap = WifiConfigurationAp::GetInstance();
         ap.SetLanguage("zh-CN");
         ap.SetSsidPrefix("Box");
         ap.Start();
         s_started = true;
-        ESP_LOGI(TAG, "provisioning AP: SSID=%s URL=%s", ap.GetSsid().c_str(),
-                 ap.GetWebServerUrl().c_str());
+        ESP_LOGI(TAG, "provisioning AP: SSID=%s URL=%s saved_networks=%u%s",
+                 ap.GetSsid().c_str(), ap.GetWebServerUrl().c_str(),
+                 (unsigned)ssids.size(), force_ap ? " (one-shot request, list kept)" : "");
     } else {
         s_mode = APP_NETWORK_MODE_STATION;
         if (!s_sntp_started) {
@@ -128,8 +162,13 @@ extern "C" void app_network_get_info(app_network_info_t *info)
 
 extern "C" void app_network_request_reprovision(void)
 {
-    ESP_LOGW(TAG, "clearing saved Wi-Fi credentials, keeping AI settings; restarting");
-    SsidManager::GetInstance().Clear();
+    ESP_LOGW(TAG, "entering Wi-Fi provisioning mode; preserving %u saved network(s) and restarting",
+             (unsigned)SsidManager::GetInstance().GetSsidList().size());
+    const esp_err_t err = set_force_ap_request();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "could not persist Wi-Fi provisioning request: %s", esp_err_to_name(err));
+        return;
+    }
     xTaskCreate([](void *) {
         vTaskDelay(pdMS_TO_TICKS(400));
         esp_restart();

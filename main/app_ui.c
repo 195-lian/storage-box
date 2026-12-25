@@ -196,7 +196,7 @@ static void boot_long_press_cb(void *handle, void *user_data)
 {
     (void)handle;
     (void)user_data;
-    ESP_LOGW(TAG, "SW1 long press: enter Wi-Fi provisioning mode");
+    ESP_LOGW(TAG, "SW1 long press: enter Wi-Fi provisioning mode (keep saved networks)");
     app_network_request_reprovision();
 }
 
