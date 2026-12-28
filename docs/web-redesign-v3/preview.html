@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BOX/56 · UI 预览</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.45 5.48 3.72 8.75 9.2 9.2-5.48.45-8.75 3.72-9.2 9.2-.45-5.48-3.72-8.75-9.2-9.2 5.48-.45 8.75-3.72 9.2-9.2Z"/><path d="M19 2v4M17 4h4M5 17v4M3 19h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5M15 7h5M4 17h9M19 17h1"/><circle cx="12" cy="7" r="3"/><circle cx="16" cy="17" r="3"/><path d="M4 12h12M20 12h0"/><circle cx="18" cy="12" r="2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13.2 2.8-8.4 11h6.4l-.6 7.4 8.5-11.3h-6.3l.4-7.1Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.7 12s3.3-6.1 9.3-6.1 9.3 6.1 9.3 6.1-3.3 6.1-9.3 6.1S2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.2a13 13 0 0 1 17 0M6.8 12.7a8 8 0 0 1 10.4 0M10.1 16.1a3.2 3.2 0 0 1 3.8 0"/><circle cx="12" cy="19" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2V8.2Z"/><path d="m4.4 8.3 7.6 4 7.6-4M12 12.3V20"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="BOX/56">
+      <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span><strong>BOX/56</strong><small>STORAGE OS</small></span>
+    </a>
+
+    <div class="side-label">工作台</div>
+    <nav class="side-nav" aria-label="主导航">
+      <button class="nav-item is-active" data-go="assistant">
+        <svg class="icon"><use href="#i-spark"/></svg>
+        <span>AI 助手</span><em>1</em>
+      </button>
+      <button class="nav-item" data-go="inventory">
+        <svg class="icon"><use href="#i-grid"/></svg>
+        <span>本地找料</span><em>2</em>
+      </button>
+      <button class="nav-item" data-go="settings">
+        <svg class="icon"><use href="#i-sliders"/></svg>
+        <span>设备设置</span><em>3</em>
+      </button>
+    </nav>
+
+    <div class="side-spacer"></div>
+    <div class="side-card">
+      <div class="side-card-top">
+        <span class="online"><i></i>设备在线</span>
+        <span class="tiny-mono">ESP32-S3</span>
+      </div>
+      <div class="side-ssid"><svg class="icon"><use href="#i-wifi"/></svg><span>Jiumu-2.4G</span></div>
+      <div class="side-ip">192.168.110.71</div>
+      <div class="side-rule"></div>
+      <div class="side-meta"><span>API KEY</span><b>已设置</b></div>
+      <div class="side-meta"><span>模型</span><b>deepseek-chat</b></div>
+    </div>
+    <div class="side-foot">UI PREVIEW <span>·</span> 示例数据</div>
+  </aside>
+
+  <div class="workspace">
+    <header class="mobile-head">
+      <a class="brand" href="#" data-go="assistant">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>BOX/56</strong></span>
+      </a>
+      <span class="mobile-online"><i></i>设备在线</span>
+    </header>
+    <nav class="mobile-tabs" aria-label="移动端导航">
+      <button data-go="assistant" class="is-active"><svg class="icon"><use href="#i-spark"/></svg>助手</button>
+      <button data-go="inventory"><svg class="icon"><use href="#i-grid"/></svg>找料</button>
+      <button data-go="settings"><svg class="icon"><use href="#i-sliders"/></svg>设置</button>
+    </nav>
+
+    <!-- ────────────── AI assistant ────────────── -->
+    <section class="view is-active" id="view-assistant">
+      <div class="page-head">
+        <div>
+          <div class="kicker">WORKBENCH <span>/</span> AI ASSISTANT</div>
+          <h1>今天要找什么？</h1>
+          <p class="lede">说一句话就行。找料、入库、领用、换格位，AI 负责听懂，设备负责记准。</p>
+        </div>
+        <div class="head-chips">
+          <span class="status-chip"><i></i>设备在线</span>
+          <span class="head-chip">deepseek-chat</span>
+        </div>
+      </div>
+
+      <div class="assistant-layout">
+        <article class="chat-card">
+          <header class="chat-head">
+            <div class="bot-id">
+              <span class="bot-avatar"><svg class="icon"><use href="#i-spark"/></svg></span>
+              <span><strong>BOX 助手</strong><small><i></i> 在线 · 库存由本机校验</small></span>
+            </div>
+            <button class="icon-btn" type="button" title="清空对话" aria-label="清空对话"><svg class="icon"><use href="#i-trash"/></svg></button>
+          </header>
+
+          <div class="chat-body" id="chatBody">
+            <div class="bot-row">
+              <span class="tiny-avatar">B</span>
+              <div class="bot-content">
+                <div class="bot-bubble">下午好，我是 BOX 助手。<br>直接告诉我要找什么，或者报一句入库、领用。</div>
+                <div class="quick-list" id="quickList">
+                  <button type="button" data-fill="帮我找 10kΩ 电阻">帮我找 10kΩ 电阻</button>
+                  <button type="button" data-fill="新到 50 颗 AO3400A，放 D01">新到 50 颗 AO3400A，放 D01</button>
+                  <button type="button" data-fill="用了 3 颗 100nF">用了 3 颗 100nF</button>
+                  <button type="button" data-fill="列出低库存物料">列出低库存物料</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user">帮我找 10kΩ 电阻</div>
+
+            <div class="bot-row">
+              <span class="tiny-avatar">B</span>
+              <div class="bot-content">
+                <div class="bot-bubble">找到了，在 <strong>A01</strong>。屏幕和灯带已经指向这一格。</div>
+                <div class="find-card">
+                  <div class="slot-tile">
+                    <span class="slot-cap">格位</span>
+                    <strong class="slot-code">A01</strong>
+                    <span class="slot-pos">A 行 · 第 01 格</span>
+                  </div>
+                  <div class="find-info">
+                    <div class="find-top">
+                      <div>
+                        <h3>10kΩ 电阻</h3>
+                        <div class="find-sub">RES-10K-0603 <span>·</span> 0603</div>
+                      </div>
+                      <span class="found-badge"><i></i>已定位</span>
+                    </div>
+                    <div class="stat-row">
+                      <div class="stat-box"><span>库存</span><strong>75<small> 件</small></strong></div>
+                      <div class="stat-box"><span>最低</span><strong>20<small> 件</small></strong></div>
+                      <div class="stat-box"><span>LED</span><strong>#0</strong></div>
+                    </div>
+                    <div class="locate-line"><i></i>设备屏幕已显示 <span>·</span> 灯带命令已发送</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-area">
+            <form class="composer" id="composer">
+              <input id="composerInput" type="text" maxlength="100" autocomplete="off" placeholder="问库存、报入库、报领用…" aria-label="对 AI 说">
+              <button type="submit" aria-label="发送"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+            </form>
+            <div class="composer-foot"><span>Enter 发送</span><span>AI 理解意图 <b>·</b> ESP32 本地校验库存</span></div>
+          </div>
+        </article>
+
+        <aside class="rail">
+          <section class="panel map-panel">
+            <div class="panel-head">
+              <div class="panel-title"><span class="panel-dot"></span>柜位快照</div>
+              <button class="panel-link" type="button" data-go="inventory">查看库存 <svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="pulse-stats">
+              <div><strong>12</strong><span>种物料</span></div>
+              <div><strong>446</strong><span>件库存</span></div>
+              <div class="warn-stat"><strong>2</strong><span>低库存</span></div>
+            </div>
+            <div class="occupancy-grid" id="miniGrid" aria-label="56 格柜位图"></div>
+            <div class="map-legend"><span><i class="lg-now"></i>当前定位</span><span><i class="lg-used"></i>有物料</span><span><i class="lg-empty"></i>空位</span></div>
+          </section>
+
+          <section class="panel local-panel">
+            <div class="local-eyebrow"><span>LOCAL FIND</span><em>不调用 AI</em></div>
+            <h3>不用 AI，也能找。</h3>
+            <p>断网、额度用完也不怕。直接从本机库存里搜。</p>
+            <button class="local-input" type="button" data-go="inventory">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <span>型号、封装或格位…</span>
+              <kbd>→</kbd>
+            </button>
+          </section>
+
+          <div class="rail-note"><span>i</span> 对话保存在此浏览器；设备重启后库存仍在。</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ────────────── Local inventory ────────────── -->
+    <section class="view" id="view-inventory">
+      <div class="page-head">
+        <div>
+          <div class="kicker">LOCAL INVENTORY <span>/</span> NO AI NEEDED</div>
+          <h1>库存，一眼看清。</h1>
+          <p class="lede">直接搜本机已保存的库存，不调用 AI、不消耗额度。点「定位」，设备屏幕和灯带就会指向它。</p>
+        </div>
+        <div class="head-chips">
+          <span class="status-chip"><i></i>本地数据可用</span>
+          <span class="head-chip">12 种 · 446 件</span>
+        </div>
+      </div>
+
+      <div class="inventory-toolbar">
+        <label class="big-search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="inventorySearch" type="search" maxlength="80" placeholder="搜型号、名称、封装或格位…" aria-label="搜索本地库存">
+          <span class="search-hint">⌘ K</span>
+        </label>
+        <div class="filter-group" role="group" aria-label="筛选库存">
+          <button type="button" class="filter-btn is-active" data-filter="all">全部 <span>12</span></button>
+          <button type="button" class="filter-btn" data-filter="low">低库存 <span>2</span></button>
+        </div>
+      </div>
+
+      <section class="cabinet-panel" aria-labelledby="cabinetTitle">
+        <div class="cabinet-head">
+          <div>
+            <div class="cabinet-kicker">56-CELL CABINET <span>/</span> ALL COMPARTMENTS</div>
+            <h2 id="cabinetTitle">56 格柜位快照</h2>
+          </div>
+          <div class="cabinet-legend" aria-label="柜位状态图例">
+            <span><i class="legend-match"></i>绿色高亮 = 查询匹配 / 定位</span>
+            <span><i class="legend-filled"></i>有物料</span>
+            <span><i class="legend-empty"></i>空位</span>
+          </div>
+        </div>
+        <div class="cabinet-grid" id="cabinetGrid" aria-label="全部 56 个格位"></div>
+        <div class="cabinet-foot">
+          <span id="cabinetSummary">12 格有物料 · 44 格空位</span>
+          <span><i class="led-dot"></i>高亮颜色与设备实际灯带一致 · 绿光</span>
+        </div>
+      </section>
+
+      <div class="inventory-meta">
+        <span id="resultCount">本地库存 12 种 · 446 件</span>
+        <span class="local-safe"><i></i>页面内数据来自设备，不经过云端</span>
+      </div>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>没有找到匹配的物料。<button type="button" id="resetSearch">清除搜索</button></div>
+    </section>
+
+    <!-- ────────────── Settings ────────────── -->
+    <section class="view" id="view-settings">
+      <div class="page-head">
+        <div>
+          <div class="kicker">DEVICE SETTINGS <span>/</span> LOCAL CONTROL</div>
+          <h1>设备与模型。</h1>
+          <p class="lede">所有配置保存在设备本地。API Key 不回显、不写日志，只有可信的家庭局域网才能打开这个页面。</p>
+        </div>
+        <div class="head-chips"><span class="status-chip"><i></i>设备在线</span></div>
+      </div>
+
+      <div class="settings-grid">
+        <form class="settings-panel model-panel" id="modelForm">
+          <div class="settings-head">
+            <div><div class="settings-eyebrow">MODEL SERVICE</div><h2>模型服务</h2></div>
+            <span class="connected-pill"><i></i>已配置</span>
+          </div>
+          <div class="field">
+            <label for="previewBaseUrl">API 地址 <small>OpenAI 兼容接口</small></label>
+            <div class="input-shell"><input id="previewBaseUrl" type="url" value="https://api.deepseek.com/v1" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="previewModel">模型名称</label>
+              <div class="input-shell"><input id="previewModel" type="text" value="deepseek-chat" spellcheck="false" autocomplete="off"></div>
+            </div>
+            <div class="field">
+              <label for="previewKey">API Key <small>已保存</small></label>
+              <div class="input-shell key-shell"><input id="previewKey" type="password" value="preview-demo-key" placeholder="留空保持现有 Key" autocomplete="new-password"><button type="button" class="eye"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+            </div>
+          </div>
+          <label class="check-line"><input type="checkbox"><span>清除已保存的 API Key</span></label>
+          <p class="field-help">留空表示保持当前 Key。页面不会显示完整内容。</p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-dark">保存配置</button>
+            <button type="button" class="btn btn-light" id="testModel"><svg class="icon"><use href="#i-bolt"/></svg>测试连接</button>
+          </div>
+          <div class="test-result"><i></i><span>最近一次测试成功 <b>·</b> 328 ms</span></div>
+        </form>
+
+        <div class="settings-side">
+          <section class="settings-panel">
+            <div class="settings-head">
+              <div><div class="settings-eyebrow">NETWORK &amp; DEVICE</div><h2>网络与设备</h2></div>
+              <span class="connected-pill"><i></i>在线</span>
+            </div>
+            <div class="device-rows">
+              <div><span>Wi‑Fi</span><strong>Jiumu-2.4G</strong></div>
+              <div><span>局域网 IP</span><strong class="mono">192.168.110.71</strong></div>
+              <div><span>硬件</span><strong>ESP32-S3 · V1.1</strong></div>
+            </div>
+            <div class="settings-rule"></div>
+            <div class="wifi-action">
+              <div><strong>添加 Wi‑Fi / 重新配网</strong><p>保留已保存网络、AI 配置和库存。设备会暂时离线并发出 <code>Box-XXXX</code> 热点。</p></div>
+              <button type="button" class="btn btn-orange">进入配网</button>
+            </div>
+          </section>
+
+          <details class="settings-panel advanced-panel">
+            <summary><span><span class="settings-eyebrow">DATA &amp; RECOVERY</span><strong>库存 JSON · 备份 / 修复</strong></span><svg class="icon chev"><use href="#i-arrow"/></svg></summary>
+            <p>高级入口。用于完整备份、恢复或修复库存数据。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="preview.js"></script>
+</body>
+</html>

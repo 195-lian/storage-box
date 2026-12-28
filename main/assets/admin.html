@@ -3,420 +3,1511 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>收纳盒 AI 助手</title>
+  <title>BOX/56 · 元器件收纳盒</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%0A%20%20%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2311251e%22%2F%3E%0A%20%20%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%23ff5c32%22%2F%3E%0A%20%20%3Crect%20x%3D%2217%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%23f4f1e8%22%2F%3E%0A%20%20%3Crect%20x%3D%225%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%23f4f1e8%22%2F%3E%0A%20%20%3Crect%20x%3D%2217%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%23f4f1e8%22%2F%3E%0A%3C%2Fsvg%3E" type="image/svg+xml">
   <style>
-    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
-    body { margin: 0; background: #0b1220; color: #e7eef8; }
-    main { max-width: 680px; margin: 0 auto; padding: 22px 16px 36px; }
-    h1 { font-size: 24px; margin: 0 0 4px; }
-    h2 { font-size: 19px; margin: 0 0 4px; }
-    .sub { color: #9fb3c8; margin: 0 0 18px; }
-    .card { background: #152131; border: 1px solid #2a3b50; border-radius: 14px; padding: 16px; margin: 14px 0; }
-    .status { color: #8fe3b0; }
-    .bad { color: #ff9b9b; }
-    label { display: block; color: #b8cbe0; margin: 14px 0 6px; font-size: 14px; }
-    input[type=text], input[type=password], input[type=url], textarea {
-      box-sizing: border-box; width: 100%; padding: 12px; border-radius: 9px;
-      border: 1px solid #3b5068; background: #0d1623; color: #f2f6fb; font-size: 16px;
-    }
-    textarea { min-height: 280px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
-    .hint { color: #8499af; font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
-    button { border: 0; border-radius: 9px; padding: 12px 16px; font-size: 16px; cursor: pointer; }
-    button:disabled { opacity: .55; }
-    #save { background: #2f81f7; color: white; margin-top: 18px; width: 100%; }
-    #test { background: #2a6b55; color: #e3fff3; width: 100%; margin-top: 9px; }
-    #wifiReset { background: #513647; color: #ffd5dc; width: 100%; margin-top: 6px; }
-    #saveInventory { background: #2a6b55; color: #e3fff3; margin-top: 10px; width: 100%; }
-    .askrow { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
-    .askrow input { min-width: 0; flex: 1; }
-    .askrow button { white-space: nowrap; background: #2f81f7; color: #fff; }
-    .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #b8cbe0; }
-    .resultName { font-size: 21px; font-weight: 700; margin-top: 6px; }
-    .resultModel { color: #8fe3b0; font-size: 17px; margin: 3px 0 10px; }
-    .kv { display: grid; grid-template-columns: 86px 1fr; gap: 6px 10px; font-size: 15px; }
-    .kv span:nth-child(odd) { color: #8ba4bc; }
-    code { color: #b7d9ff; }
-    summary { font-weight: 700; cursor: pointer; }
-    #message { min-height: 24px; margin-top: 12px; font-weight: 600; }
-    a { color: #7cc4ff; }
+:root {
+  --paper: #edeae1;
+  --paper-2: #f4f1e8;
+  --card: #fcfbf7;
+  --ink: #13241d;
+  --ink-2: #24372e;
+  --muted: #6e7e74;
+  --faint: #96a39a;
+  --line: #dbdfd3;
+  --line-strong: #cbd1c3;
+  --orange: #ff5c32;
+  --orange-2: #ffac63;
+  /* Matches the green locate LED in the firmware (pixel value 0,48,0); the web uses a
+     brighter version of the same hue so dark text stays readable on the highlight. */
+  --led: #32e17a;
+  --led-soft: #d9f8e5;
+  --led-deep: #0e3f2c;
+  --green: #1c9b70;
+  --green-soft: #dff3e8;
+  --night: #11251e;
+  --night-2: #1a3229;
+  --radius-lg: 28px;
+  --radius-md: 20px;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color-scheme: light;
+  font-family: var(--sans);
+}
 
-    .chatlog { display: flex; flex-direction: column; gap: 9px; max-height: 420px; overflow-y: auto;
-      margin: 12px 0 4px; padding: 4px 2px 8px; scroll-behavior: smooth; }
-    .bubble { max-width: 92%; padding: 10px 12px; border-radius: 13px; line-height: 1.55; font-size: 15px;
-      white-space: pre-wrap; overflow-wrap: anywhere; }
-    .bubble.user { align-self: flex-end; background: #234d7b; color: #fff; border-bottom-right-radius: 4px; }
-    .bubble.assistant { align-self: flex-start; background: #122c28; border: 1px solid #245d50;
-      color: #e7fff5; border-bottom-left-radius: 4px; }
-    .bubble.pending { border-color: #927443; background: #2a261d; }
-    .bubble.local { background: #182b42; border-color: #31526f; color: #dcecff; }
-    .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-    button.quick { padding: 7px 10px; font-size: 12px; border-radius: 16px; background: #1e344a;
-      color: #b9d6ef; border: 1px solid #2d4e6a; }
-    button.small { padding: 7px 11px; font-size: 12px; margin-top: 6px; background: #243449; color: #bdd0e4; }
-    .chat-actions { display: flex; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
-    button.confirm-delete { background: #8b3542; color: #ffe9ed; padding: 8px 12px; font-size: 13px; }
-    button.cancel { background: #27384a; color: #c4d3e4; padding: 8px 12px; font-size: 13px; }
-    .find-card { margin-top: 9px; padding-top: 9px; border-top: 1px solid #2a5b51; }
-    .find-card .resultName { font-size: 18px; margin-top: 0; }
-    .find-card .resultModel { font-size: 15px; }
-    .find-card .kv { font-size: 13px; grid-template-columns: 64px 1fr; }
-    .manual-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .manual-item { display: flex; align-items: center; gap: 10px; background: #0f1e30; border: 1px solid #243b54;
-      border-radius: 10px; padding: 10px; }
-    .manual-text { min-width: 0; flex: 1; }
-    .manual-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
-    .manual-meta { color: #94aec6; font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
-    .manual-slot { background: #103a34; color: #78f0c2; border: 1px solid #2f7867; border-radius: 8px;
-      min-width: 43px; padding: 7px 9px; text-align: center; font-size: 18px; font-weight: 800; }
-    button.locate { background: #2f81f7; color: #fff; padding: 9px 11px; font-size: 13px; }
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; }
+button { cursor: pointer; border: 0; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid rgba(255, 92, 50, .45); outline-offset: 2px; }
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mono { font-family: var(--mono); }
+[hidden] { display: none !important; }
+
+/* ───────────── shell ───────────── */
+.app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 16px; height: calc(100vh - 32px); margin: 16px 0 16px 16px; padding: 27px 17px 17px; border-radius: 29px; color: #f3f2e9; display: flex; flex-direction: column; overflow: hidden; background:
+  radial-gradient(360px 240px at -10% 0%, rgba(69, 133, 104, .38), transparent 68%),
+  radial-gradient(280px 410px at 110% 92%, rgba(255, 92, 50, .12), transparent 70%),
+  #12251e; box-shadow: 0 28px 70px -32px rgba(13, 31, 24, .7); }
+.brand { display: inline-flex; align-items: center; gap: 11px; padding: 0 10px; color: inherit; text-decoration: none; }
+.brand strong { display: block; font-family: var(--mono); font-size: 21px; letter-spacing: -.06em; line-height: 1; font-weight: 800; }
+.brand small { display: block; margin-top: 6px; color: #93ab9e; font-family: var(--mono); font-size: 8.5px; letter-spacing: .21em; }
+.logo-mark { width: 34px; height: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 4px; border-radius: 11px; background: #0c1d17; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.logo-mark i { display: block; border-radius: 4px; background: #f1efe4; }
+.logo-mark i:first-child { background: var(--orange); }
+.side-label { margin: 47px 12px 12px; color: #799085; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; }
+.side-nav { display: grid; gap: 5px; }
+.nav-item { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 12px; border-radius: 14px; background: transparent; color: #a7b9ae; text-align: left; transition: background .16s, color .16s; }
+.nav-item .icon { width: 19px; height: 19px; opacity: .78; }
+.nav-item span { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+.nav-item em { margin-left: auto; font-family: var(--mono); font-size: 10px; color: #6b8578; font-style: normal; }
+.nav-item:hover { background: rgba(255,255,255,.055); color: #f4f1e8; }
+.nav-item.is-active { background: #f4f0e6; color: var(--ink); box-shadow: 0 8px 22px -12px rgba(0,0,0,.45); }
+.nav-item.is-active .icon { color: var(--orange); opacity: 1; }
+.nav-item.is-active em { color: #7e8e84; }
+.nav-item.is-active::before { content: ""; position: absolute; left: 0; width: 3px; height: 22px; border-radius: 0 4px 4px 0; background: var(--orange); }
+.side-spacer { flex: 1; min-height: 26px; }
+.side-card { border: 1px solid rgba(222, 236, 224, .12); background: rgba(255,255,255,.055); border-radius: 19px; padding: 16px 15px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+.side-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.online { display: inline-flex; align-items: center; gap: 7px; color: #8be3be; font-size: 12px; font-weight: 700; }
+.online i, .mobile-online i { width: 6px; height: 6px; border-radius: 50%; background: #58dfa6; box-shadow: 0 0 0 4px rgba(88, 223, 166, .12); }
+.tiny-mono { color: #84a396; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; }
+.side-ssid { display: flex; align-items: center; gap: 6px; margin-top: 19px; color: #f4f3eb; font-size: 14px; font-weight: 600; }
+.side-ssid .icon { width: 15px; height: 15px; color: #75b99d; }
+.side-ip { margin-top: 5px; color: #a9beb2; font-family: var(--mono); font-size: 12px; letter-spacing: .01em; }
+.side-rule { height: 1px; margin: 14px 0 11px; background: rgba(222,236,224,.12); }
+.side-meta { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; color: #86a194; font-family: var(--mono); font-size: 9.5px; letter-spacing: .02em; }
+.side-meta b { color: #d5e4da; font-family: var(--sans); font-weight: 600; font-size: 11px; letter-spacing: .01em; }
+.side-foot { margin: 13px 4px 0; text-align: center; color: #638478; font-family: var(--mono); font-size: 8.5px; letter-spacing: .13em; }
+.side-foot span { margin: 0 3px; opacity: .65; }
+
+.workspace { min-width: 0; padding: 24px 26px 28px 29px; background-color: var(--paper); background-image: radial-gradient(rgba(25, 49, 39, .095) .75px, transparent .75px); background-size: 22px 22px; }
+.view { display: none; max-width: 1410px; margin: 0 auto; }
+.view.is-active { display: block; }
+.mobile-head, .mobile-tabs { display: none; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 26px; margin: 0 0 22px; }
+.kicker { color: #75857a; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .15em; line-height: 1.3; }
+.kicker span { color: #acb5a7; margin: 0 3px; }
+h1 { margin: 10px 0 8px; color: #11231c; font-size: clamp(36px, 3.4vw, 51px); font-weight: 800; line-height: 1.09; letter-spacing: -.045em; }
+.lede { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.72; letter-spacing: .01em; }
+.head-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 20px; }
+.status-chip, .head-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: #50665a; background: rgba(252,251,247,.82); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.status-chip i { width: 6px; height: 6px; border-radius: 50%; background: #29af80; box-shadow: 0 0 0 4px rgba(41, 175, 128, .12); }
+.head-chip { font-family: var(--mono); font-size: 10px; color: #76897c; padding: 0 10px; }
+
+/* ───────────── assistant ───────────── */
+.assistant-layout { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 20px; align-items: start; }
+.chat-card { height: calc(100vh - 170px); min-height: 650px; max-height: 900px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--card); box-shadow: 0 28px 60px -39px rgba(18, 42, 32, .45), inset 0 1px 0 #fff; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 17px 23px; border-bottom: 1px solid #e9e8de; }
+.bot-id { display: flex; align-items: center; gap: 11px; }
+.bot-avatar { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; border-radius: 12px; color: var(--ink); background: var(--orange); box-shadow: 0 8px 20px -8px rgba(255, 92, 50, .8); }
+.bot-avatar .icon { width: 20px; height: 20px; stroke-width: 1.7; }
+.bot-id strong { display: block; font-size: 14px; font-weight: 750; letter-spacing: -.01em; }
+.bot-id small { display: flex; align-items: center; gap: 5px; margin-top: 4px; color: #829287; font-size: 10.5px; }
+.bot-id small i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #2eb98a; }
+.icon-btn { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; color: #92a096; background: transparent; transition: .15s; }
+.icon-btn:hover { color: #bf5c40; background: #f5eee5; }
+.icon-btn .icon { width: 18px; height: 18px; }
+
+.chat-body { min-height: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 17px; padding: 22px 24px 14px; scrollbar-width: thin; scrollbar-color: #d5dacd transparent; }
+.bot-row { display: flex; align-items: flex-start; gap: 10px; max-width: 100%; }
+.tiny-avatar { width: 24px; height: 24px; margin-top: 3px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #1b392d; color: #f7f0e1; font-family: var(--mono); font-size: 10px; font-weight: 800; }
+.bot-content { min-width: 0; max-width: min(100%, 680px); }
+.bot-bubble { display: inline-block; padding: 11px 15px; border: 1px solid #e3e5d9; border-radius: 6px 18px 18px 18px; background: #f4f2ea; color: #283a31; font-size: 14px; line-height: 1.68; }
+.bot-bubble strong { color: #16261f; font-weight: 800; }
+.quick-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.quick-list button { padding: 7px 11px; border: 1px solid #dfe2d6; border-radius: 999px; color: #4d6357; background: #fbfaf5; font-size: 11.5px; font-weight: 600; line-height: 1.35; transition: border-color .15s, color .15s, background .15s; }
+.quick-list button:hover { border-color: #f5a98f; color: #b1492a; background: #fff7f0; }
+.msg.user { align-self: flex-end; max-width: 78%; padding: 12px 17px; border-radius: 19px 19px 5px 19px; color: #f8f5eb; background: #152b22; font-size: 14px; line-height: 1.65; box-shadow: 0 10px 24px -16px rgba(14, 34, 25, .9); }
+
+.find-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; margin-top: 10px; padding: 13px; border: 1px solid #dbdccd; border-radius: 21px; background: #f8f5ed; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+.slot-tile { position: relative; overflow: hidden; min-height: 143px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 12px 12px; border-radius: 15px; color: #0b281b; background: var(--led); box-shadow: 0 11px 22px -15px rgba(31, 186, 105, .9); }
+.slot-tile::after { content: ""; position: absolute; width: 102px; height: 102px; right: -42px; bottom: -50px; border-radius: 50%; border: 1px solid rgba(31,31,12,.19); box-shadow: 0 0 0 12px rgba(31,31,12,.06), 0 0 0 24px rgba(31,31,12,.045); pointer-events: none; }
+.slot-cap { position: relative; z-index: 1; font-size: 10px; font-weight: 700; letter-spacing: .18em; opacity: .68; }
+.slot-code { position: relative; z-index: 1; font-family: var(--mono); font-size: 42px; font-weight: 800; line-height: .95; letter-spacing: -.07em; }
+.slot-pos { position: relative; z-index: 1; font-family: var(--mono); font-size: 9px; font-weight: 600; opacity: .73; letter-spacing: -.01em; }
+.find-info { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 2px 1px 0; }
+.find-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.find-top h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: -.035em; }
+.find-sub { margin-top: 5px; color: #7d8d81; font-family: var(--mono); font-size: 9.5px; letter-spacing: -.015em; }
+.find-sub span { color: #b1baab; margin: 0 2px; }
+.found-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 999px; color: #187c57; background: #ddf2e6; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.found-badge i { width: 5px; height: 5px; display: inline-block; border-radius: 50%; background: #20a876; }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 11px 0 10px; }
+.stat-box { padding: 7px 9px 6px; border: 1px solid #e0e1d5; border-radius: 10px; background: #fefcf6; }
+.stat-box span { display: block; color: #8a998b; font-size: 9px; font-weight: 700; letter-spacing: .06em; line-height: 1.3; }
+.stat-box strong { display: block; margin-top: 2px; color: #1e3026; font-family: var(--mono); font-size: 18px; line-height: 1.3; letter-spacing: -.06em; }
+.stat-box small { color: #86988a; font-family: var(--sans); font-size: 9px; font-weight: 500; letter-spacing: 0; }
+.locate-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: #1e805d; font-size: 10.5px; font-weight: 600; line-height: 1.45; }
+.locate-line i { width: 6px; height: 6px; border-radius: 50%; background: #19ae7a; box-shadow: 0 0 0 3px rgba(25, 174, 122, .13); }
+.locate-line span { color: #9ba79c; margin: 0 1px; }
+
+.composer-area { padding: 13px 21px 11px; border-top: 1px solid #e9e8de; background: #fdfcf8; }
+.composer { display: flex; align-items: center; gap: 9px; min-height: 51px; padding: 5px 6px 5px 17px; border: 1px solid #d7dbcd; border-radius: 17px; background: #f2f0e7; box-shadow: inset 0 1px 2px rgba(34,47,29,.035); transition: border-color .15s, box-shadow .15s; }
+.composer:focus-within { border-color: #ffae8c; box-shadow: 0 0 0 3px rgba(255,92,50,.09); }
+.composer input { min-width: 0; flex: 1; padding: 10px 0; border: 0; outline: 0; color: #25362c; background: transparent; font-size: 13.5px; }
+.composer input::placeholder { color: #94a092; }
+.composer button { width: 40px; height: 40px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: #1b1e13; background: var(--orange); box-shadow: 0 8px 16px -9px rgba(255,92,50,.9); transition: transform .15s, background .15s; }
+.composer button:hover { background: #ff6c44; transform: translateY(-1px); }
+.composer button .icon { width: 19px; height: 19px; stroke-width: 2.2; }
+.composer-foot { display: flex; justify-content: space-between; gap: 8px; padding: 7px 4px 0; color: #96a295; font-size: 10px; }
+.composer-foot b { color: #c0c8bc; font-weight: 400; margin: 0 2px; }
+
+.rail { display: flex; flex-direction: column; gap: 15px; }
+.panel { padding: 21px 21px 19px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: 0 22px 44px -37px rgba(19,43,31,.5); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.panel-title { display: flex; align-items: center; gap: 7px; color: #364b3f; font-size: 12px; font-weight: 750; }
+.panel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.panel-link { display: inline-flex; align-items: center; gap: 3px; padding: 0; color: #738479; background: transparent; font-size: 10.5px; font-weight: 700; }
+.panel-link:hover { color: #e4512a; }
+.panel-link .icon { width: 13px; height: 13px; }
+.pulse-stats { display: grid; grid-template-columns: 1fr 1fr .85fr; gap: 4px; margin: 17px 0 15px; }
+.pulse-stats > div + div { padding-left: 10px; border-left: 1px solid #e4e6da; }
+.pulse-stats strong { display: block; color: #13261d; font-family: var(--mono); font-size: 24px; font-weight: 800; line-height: 1.05; letter-spacing: -.07em; }
+.pulse-stats span { display: block; margin-top: 4px; color: #8b9a8c; font-size: 10px; }
+.pulse-stats .warn-stat strong { color: #d95632; }
+.occupancy-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3.5px; }
+.grid-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: #72867a; background: #e9eee5; font-family: var(--mono); font-size: 7px; font-weight: 700; line-height: 1; }
+.grid-cell.used { background: #c6dfd3; color: #295741; }
+.grid-cell.now { background: var(--led); color: #0e3020; box-shadow: 0 0 0 2px rgba(50,225,122,.17), 0 4px 10px -3px rgba(27,176,98,.75); }
+.grid-cell.low { background: #f4d7c4; color: #a84c2e; }
+.grid-cell.now.low { background: var(--led); color: #0e3020; }
+.grid-cell.blank { color: transparent; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; color: #8b998c; font-size: 9.5px; }
+.map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.map-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; }
+.lg-now { background: var(--led); }
+.lg-used { background: #9bcbb9; }
+.lg-empty { background: #e9eee5; }
+
+.local-panel { overflow: hidden; position: relative; padding: 20px 21px 21px; border-color: #1b3d31; color: #f3f0e5; background: radial-gradient(240px 250px at 105% 115%, rgba(255,92,50,.18), transparent 65%), #142b22; }
+.local-eyebrow { display: flex; gap: 8px; align-items: center; color: #8aa79a; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
+.local-eyebrow em { padding: 2px 6px; border: 1px solid rgba(129, 190, 160, .25); border-radius: 999px; color: #8de0bd; font-family: var(--sans); font-size: 9px; font-style: normal; letter-spacing: .03em; }
+.local-panel h3 { margin: 13px 0 5px; font-size: 21px; font-weight: 750; line-height: 1.3; letter-spacing: -.03em; }
+.local-panel p { margin: 0; color: #a4b9ad; font-size: 11.5px; line-height: 1.7; }
+.local-input { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 15px; padding: 10px 10px 10px 12px; border: 1px solid rgba(174, 212, 192, .17); border-radius: 12px; color: #e7eadb; background: rgba(255,255,255,.065); text-align: left; font-size: 11px; }
+.local-input:hover { border-color: rgba(255, 142, 101, .55); }
+.local-input .icon { width: 15px; height: 15px; color: #7bad95; }
+.local-input span { flex: 1; color: #a9bdb0; }
+.local-input kbd { min-width: 21px; padding: 3px 4px; border: 1px solid rgba(215,235,220,.17); border-radius: 5px; color: #e7e8d9; font-family: var(--mono); font-size: 11px; text-align: center; }
+.rail-note { display: flex; align-items: flex-start; gap: 7px; padding: 0 6px; color: #8b998b; font-size: 10px; line-height: 1.6; }
+.rail-note span { width: 15px; height: 15px; flex: 0 0 auto; border: 1px solid #aab4a4; border-radius: 50%; text-align: center; font-family: Georgia, serif; font-size: 10px; line-height: 13px; }
+
+/* ───────────── inventory ───────────── */
+.inventory-toolbar { display: flex; align-items: center; gap: 12px; margin: 1px 0 11px; }
+.big-search { flex: 1; display: flex; align-items: center; gap: 11px; height: 53px; padding: 0 17px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--card); box-shadow: 0 10px 30px -27px rgba(20,44,31,.5); }
+.big-search:focus-within { border-color: #f2a285; box-shadow: 0 0 0 3px rgba(255,92,50,.07); }
+.big-search .icon { width: 19px; height: 19px; color: #6e8376; }
+.big-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #2e4135; font-size: 14px; }
+.big-search input::placeholder { color: #94a095; }
+.search-hint { padding: 3px 7px; border: 1px solid #e0e3d7; border-radius: 6px; color: #9aa79a; background: #f6f5ef; font-family: var(--mono); font-size: 10px; }
+.filter-group { display: flex; align-items: center; gap: 4px; height: 53px; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: #f8f6ef; }
+.filter-btn { display: inline-flex; align-items: center; gap: 6px; height: 43px; padding: 0 14px; border-radius: 11px; color: #7a8b7e; background: transparent; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.filter-btn span { font-family: var(--mono); font-size: 10px; opacity: .7; }
+.filter-btn.is-active { color: #f8f6ec; background: #173127; box-shadow: 0 6px 12px -7px rgba(16,37,28,.7); }
+.inventory-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 1px 17px; color: #7b8b7e; font-size: 11px; }
+.local-safe { display: inline-flex; align-items: center; gap: 6px; color: #809286; font-size: 10.5px; }
+.local-safe i { width: 5px; height: 5px; border-radius: 50%; background: #23a177; }
+
+/* 56-cell cabinet snapshot: every compartment is visible; matches use the green LED colour. */
+.cabinet-panel { margin: 0 0 18px; padding: 19px 21px 15px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: 0 22px 44px -37px rgba(19,43,31,.5), inset 0 1px 0 #fff; }
+.cabinet-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 13px; }
+.cabinet-kicker { color: #819387; font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .12em; line-height: 1.3; }
+.cabinet-kicker span { color: #b1b9ad; margin: 0 3px; }
+.cabinet-head h2 { margin: 4px 0 0; color: #172b21; font-size: 21px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.cabinet-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 15px; padding-bottom: 2px; color: #798b7e; font-size: 10px; }
+.cabinet-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cabinet-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
+.legend-match { background: var(--led); box-shadow: 0 0 0 3px rgba(50,225,122,.15); }
+.legend-filled { background: #f5f2e8; border: 1px solid #d5dbcd; }
+.legend-empty { background: #fbfaf5; border: 1px dashed #c9d2c2; }
+.cabinet-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.cabinet-cell { position: relative; min-height: 63px; padding: 8px 9px 7px; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; border: 1px solid #d8ddcf; border-radius: 12px; color: #2c4135; background: #f6f3ea; transition: transform .15s, background .16s, border-color .16s, opacity .16s, box-shadow .16s; }
+.cabinet-cell.is-filled { cursor: pointer; }
+.cabinet-cell.is-filled:hover { transform: translateY(-1px); border-color: #9cbfae; }
+.cabinet-cell.is-empty { justify-content: flex-start; border-style: dashed; border-color: #d9dfd2; background: #fbfaf5; color: #acb8ac; cursor: default; }
+.cab-cell-top { display: flex; justify-content: space-between; align-items: baseline; gap: 3px; }
+.cab-code { color: #6d8477; font-family: var(--mono); font-size: 10px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.is-filled .cab-code { color: #486555; }
+.cab-qty { color: #8d9e91; font-family: var(--mono); font-size: 8.5px; line-height: 1; white-space: nowrap; }
+.cab-name { color: #263d30; font-size: 12.5px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.cab-name-short { display: none; }
+.is-empty .cab-name { color: #acb8ac; font-size: 10px; font-weight: 500; letter-spacing: 0; }
+.cab-long .cab-name { font-size: 10.5px; line-height: 1.15; }
+.cabinet-cell.is-low::after { content: ""; position: absolute; right: 8px; bottom: 8px; width: 5px; height: 5px; border-radius: 50%; background: #e9945f; }
+.cabinet-cell.is-match, .cabinet-cell.is-selected { border-color: #19c67a; color: var(--led-deep); background: var(--led); box-shadow: 0 0 0 3px rgba(50,225,122,.18), 0 10px 22px -12px rgba(21,176,107,.85); }
+.cabinet-cell.is-match .cab-code, .cabinet-cell.is-match .cab-name, .cabinet-cell.is-selected .cab-code, .cabinet-cell.is-selected .cab-name { color: var(--led-deep); }
+.cabinet-cell.is-match .cab-qty, .cabinet-cell.is-selected .cab-qty { color: #14583e; }
+.cabinet-cell.is-match.is-low::after, .cabinet-cell.is-selected.is-low::after { background: #0d5f40; }
+.cabinet-cell.is-dim { opacity: .32; }
+.cabinet-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; color: #819286; font-size: 10px; line-height: 1.5; }
+.cabinet-foot > span:last-child { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-weight: 600; }
+.cabinet-foot .led-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--led); box-shadow: 0 0 0 3px rgba(50,225,122,.17); }
+.inventory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.stock-card { display: flex; flex-direction: column; min-height: 188px; padding: 18px 19px 17px; border: 1px solid var(--line); border-radius: 21px; background: var(--card); box-shadow: 0 18px 36px -36px rgba(15,35,24,.55); transition: transform .16s, box-shadow .16s; }
+.stock-card:hover { transform: translateY(-2px); box-shadow: 0 20px 35px -27px rgba(15,35,24,.4); }
+.stock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.slot-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 29px; padding: 0 8px; border-radius: 9px; color: #f6f2e4; background: #163127; font-family: var(--mono); font-size: 13px; font-weight: 800; letter-spacing: -.04em; }
+.slot-chip.selected { color: #0d2c1d; background: var(--led); }
+.health-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 999px; color: #317b5e; background: #e5f2e9; font-size: 9.5px; font-weight: 650; white-space: nowrap; }
+.health-chip.warn { color: #ac5632; background: #fce6d8; }
+.stock-card h3 { margin: 15px 0 4px; color: #172b21; font-size: 20px; font-weight: 800; line-height: 1.2; letter-spacing: -.035em; }
+.stock-desc { margin: 0; color: #7b8b7e; font-family: var(--mono); font-size: 9.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.stock-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 15px; }
+.stock-amount strong { display: inline-block; color: #172b21; font-family: var(--mono); font-size: 27px; font-weight: 800; line-height: 1; letter-spacing: -.08em; }
+.stock-amount small { margin-left: 3px; color: #859487; font-size: 10px; }
+.stock-min { display: block; margin-top: 5px; color: #99a498; font-size: 9.5px; }
+.locate-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 11px; border: 1px solid #cdd5c7; border-radius: 10px; color: #2c5f48; background: #f6faf6; font-size: 11px; font-weight: 750; transition: background .15s, border-color .15s; }
+.locate-btn:hover { border-color: #e86c48; color: #bc4929; background: #fff5ed; }
+.locate-btn .icon { width: 14px; height: 14px; }
+.empty-state { padding: 60px 20px; text-align: center; color: #7a8d7f; font-size: 14px; }
+.empty-state button { margin-left: 9px; padding: 6px 12px; border-radius: 9px; color: #fff; background: #173127; font-size: 12px; }
+
+/* ───────────── settings ───────────── */
+.settings-grid { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(290px, .78fr); gap: 20px; align-items: start; }
+.settings-panel { padding: 24px 25px; border: 1px solid var(--line); border-radius: 25px; background: var(--card); box-shadow: 0 22px 44px -37px rgba(19,43,31,.5); }
+.settings-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 21px; }
+.settings-eyebrow { color: #819387; font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .13em; line-height: 1.3; }
+.settings-head h2 { margin: 5px 0 0; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; }
+.connected-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; color: #258562; background: #e0f3e8; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.connected-pill i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #1eab7a; }
+.field { min-width: 0; margin-bottom: 15px; }
+.field label { display: flex; align-items: baseline; gap: 7px; margin-bottom: 6px; color: #52685b; font-size: 11px; font-weight: 700; }
+.field label small { color: #98a69a; font-size: 9.5px; font-weight: 500; }
+.input-shell { display: flex; align-items: center; height: 45px; padding: 0 13px; border: 1px solid #d5dbcd; border-radius: 12px; background: #f6f4ec; transition: border-color .15s, box-shadow .15s; }
+.input-shell:focus-within { border-color: #ef9e80; box-shadow: 0 0 0 3px rgba(255,92,50,.07); }
+.input-shell input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; color: #31463a; background: transparent; font-family: var(--mono); font-size: 11.5px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.key-shell input { font-family: var(--sans); letter-spacing: .11em; }
+.eye { display: inline-flex; align-items: center; justify-content: center; padding: 4px; background: transparent; color: #8b9b8e; }
+.eye .icon { width: 17px; height: 17px; }
+.check-line { display: inline-flex; align-items: center; gap: 7px; color: #718379; font-size: 11px; }
+.check-line input { width: 14px; height: 14px; accent-color: var(--orange); }
+.field-help { margin: 8px 0 19px; color: #91a094; font-size: 10.5px; line-height: 1.55; }
+.form-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 11px; font-size: 12px; font-weight: 700; transition: .15s; }
+.btn-dark { color: #f9f6ed; background: #173127; box-shadow: 0 9px 17px -10px rgba(19,48,36,.8); }
+.btn-dark:hover { background: #234538; }
+.btn-light { color: #4e6959; background: #eeefe5; }
+.btn-light:hover { background: #e5e8dc; }
+.btn-light .icon { width: 15px; height: 15px; color: var(--orange); }
+.btn-orange { color: #1a1c11; background: var(--orange); box-shadow: 0 8px 17px -10px rgba(255,92,50,.75); }
+.btn-orange:hover { background: #ff6c44; }
+.test-result { display: flex; align-items: center; gap: 6px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #e7e8dc; color: #6a8f7b; font-size: 10.5px; }
+.test-result i { width: 5px; height: 5px; border-radius: 50%; background: #2ba97c; }
+.test-result b { color: #b1b9ad; font-weight: 400; margin: 0 2px; }
+.settings-side { display: flex; flex-direction: column; gap: 15px; }
+.settings-panel:not(.model-panel) { padding: 22px 23px; }
+.device-rows { display: grid; gap: 11px; }
+.device-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 15px; }
+.device-rows span { color: #839487; font-size: 11px; }
+.device-rows strong { color: #263d30; font-size: 12px; font-weight: 700; }
+.device-rows strong.mono { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.settings-rule { height: 1px; margin: 19px 0 16px; background: #e4e6db; }
+.wifi-action { display: flex; flex-direction: column; gap: 12px; }
+.wifi-action strong { display: block; font-size: 13px; font-weight: 750; }
+.wifi-action p { margin: 5px 0 0; color: #86978b; font-size: 10.5px; line-height: 1.7; }
+.wifi-action code { padding: 1px 4px; border-radius: 4px; color: #5d7f6e; background: #edf1e8; font-family: var(--mono); font-size: 10px; }
+.wifi-action .btn { align-self: flex-start; }
+.advanced-panel summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; list-style: none; cursor: pointer; }
+.advanced-panel summary::-webkit-details-marker { display: none; }
+.advanced-panel summary span { display: flex; flex-direction: column; gap: 5px; }
+.advanced-panel summary strong { font-size: 13px; font-weight: 750; }
+.advanced-panel .chev { width: 18px; height: 18px; color: #6c8373; transform: rotate(90deg); transition: transform .15s; }
+.advanced-panel[open] .chev { transform: rotate(-90deg); }
+.advanced-panel p { margin: 13px 0 0; color: #849588; font-size: 11px; line-height: 1.6; }
+
+/* ───────────── toast ───────────── */
+.toast { position: fixed; z-index: 100; left: 50%; bottom: 28px; max-width: min(90vw, 500px); padding: 11px 16px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #f6f3e9; background: #152d23; box-shadow: 0 16px 34px -16px rgba(14,34,24,.65); font-size: 12px; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ───────────── responsive ───────────── */
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 226px minmax(0, 1fr); }
+  .workspace { padding-left: 22px; padding-right: 22px; }
+  .assistant-layout { grid-template-columns: minmax(0, 1fr) 285px; gap: 15px; }
+  .inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-grid { grid-template-columns: 1fr; }
+  .settings-side { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+@media (max-width: 930px) {
+  .app { display: block; }
+  .sidebar { display: none; }
+  .workspace { padding: 0 18px 28px; background-image: radial-gradient(rgba(25,49,39,.08) .7px, transparent .7px); background-size: 20px 20px; }
+  .mobile-head { display: flex; align-items: center; justify-content: space-between; height: 66px; }
+  .mobile-head .brand { padding: 0; gap: 8px; }
+  .mobile-head .brand strong { font-size: 17px; }
+  .mobile-head .logo-mark { width: 29px; height: 29px; padding: 3px; border-radius: 9px; }
+  .mobile-online { display: inline-flex; align-items: center; gap: 7px; color: #406f5a; font-size: 11px; font-weight: 650; }
+  .mobile-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; position: sticky; top: 8px; z-index: 20; padding: 4px; margin-bottom: 22px; border: 1px solid rgba(23,48,37,.16); border-radius: 16px; background: #18342a; box-shadow: 0 12px 25px -18px rgba(13,34,24,.8); }
+  .mobile-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; border-radius: 12px; color: #afc2b6; background: transparent; font-size: 12px; font-weight: 650; }
+  .mobile-tabs button .icon { width: 15px; height: 15px; }
+  .mobile-tabs button.is-active { color: #182b21; background: #f8f5eb; box-shadow: 0 5px 12px -8px rgba(1,16,9,.7); }
+  .mobile-tabs button.is-active .icon { color: var(--orange); }
+  .page-head { display: block; margin-bottom: 17px; }
+  .head-chips { display: none; }
+  .kicker { font-size: 9px; letter-spacing: .13em; }
+  h1 { margin: 8px 0 8px; font-size: clamp(34px, 6vw, 45px); }
+  .lede { font-size: 13.5px; line-height: 1.7; max-width: 600px; }
+  .assistant-layout { display: block; }
+  .rail { display: none; }
+  .chat-card { height: auto; min-height: 0; max-height: none; border-radius: 25px; overflow: hidden; }
+  .chat-body { overflow: visible; }
+  .inventory-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .cabinet-panel { padding: 17px 15px 13px; border-radius: 22px; }
+  .cabinet-grid { gap: 5px; }
+  .cabinet-cell { min-height: 56px; padding: 6px 7px 5px; border-radius: 10px; }
+  .cab-name { font-size: 11px; }
+  .cab-qty { display: none; }
+  .settings-side { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .workspace { padding: 0 14px 24px; }
+  .mobile-head { height: 61px; }
+  .mobile-tabs { margin-bottom: 18px; }
+  h1 { font-size: 37px; letter-spacing: -.05em; }
+  .lede { font-size: 13px; }
+  .page-head { margin-bottom: 15px; }
+  .chat-card { border-radius: 22px; }
+  .chat-head { padding: 14px 16px; }
+  .chat-body { padding: 17px 14px 8px; gap: 14px; }
+  .bot-bubble { max-width: 100%; padding: 10px 13px; font-size: 13px; }
+  .bot-content { max-width: calc(100% - 34px); }
+  .tiny-avatar { width: 22px; height: 22px; border-radius: 7px; font-size: 9px; }
+  .quick-list { flex-wrap: wrap; gap: 6px; padding: 9px 0 1px; }
+  .quick-list button { flex: 0 0 auto; padding: 7px 10px; font-size: 10.5px; }
+  .msg.user { max-width: 88%; padding: 10px 14px; font-size: 13px; border-radius: 17px 17px 5px 17px; }
+  .find-card { grid-template-columns: 88px minmax(0,1fr); gap: 11px; margin-top: 8px; padding: 9px; border-radius: 18px; }
+  .slot-tile { min-height: 131px; padding: 11px 9px 9px; border-radius: 13px; }
+  .slot-cap { font-size: 8.5px; }
+  .slot-code { font-size: 31px; letter-spacing: -.09em; }
+  .slot-pos { font-size: 7.5px; letter-spacing: -.05em; }
+  .find-top { gap: 4px; }
+  .find-top h3 { font-size: 20px; }
+  .find-sub { margin-top: 4px; font-size: 8.5px; }
+  .found-badge { padding: 3px 5px; font-size: 8.5px; gap: 3px; }
+  .stat-row { gap: 4px; margin: 9px 0 8px; }
+  .stat-box { padding: 5px 6px; border-radius: 8px; }
+  .stat-box span { font-size: 8px; }
+  .stat-box strong { font-size: 15px; }
+  .stat-box small { font-size: 8px; }
+  .locate-line { font-size: 9px; gap: 3px; }
+  .composer-area { padding: 11px 12px 9px; }
+  .composer { min-height: 48px; padding-left: 14px; border-radius: 15px; }
+  .composer input { font-size: 12.5px; }
+  .composer button { width: 37px; height: 37px; border-radius: 11px; }
+  .composer-foot { padding-top: 6px; font-size: 9px; }
+  .composer-foot span:last-child { max-width: 70%; text-align: right; }
+  .inventory-toolbar { display: block; }
+  .big-search { height: 49px; }
+  .big-search input { font-size: 12.5px; }
+  .search-hint { display: none; }
+  .filter-group { height: auto; width: max-content; margin-top: 10px; padding: 3px; border: 0; background: transparent; gap: 5px; }
+  .filter-btn { height: 33px; padding: 0 11px; border: 1px solid var(--line); background: #f8f6ef; font-size: 11px; }
+  .filter-btn.is-active { background: #173127; }
+  .cabinet-panel { margin-bottom: 14px; padding: 13px 10px 11px; border-radius: 19px; }
+  .cabinet-head { display: block; margin-bottom: 10px; }
+  .cabinet-kicker { font-size: 8px; letter-spacing: .1em; }
+  .cabinet-head h2 { margin-top: 4px; font-size: 19px; }
+  .cabinet-legend { justify-content: flex-start; gap: 4px 10px; margin-top: 8px; font-size: 8.5px; }
+  .cabinet-legend i { width: 9px; height: 9px; border-radius: 2px; }
+  .cabinet-grid { gap: 4px; }
+  .cabinet-cell { min-height: 48px; align-items: stretch; gap: 0; padding: 4px 2px 4px; border-radius: 8px; text-align: center; }
+  .cab-cell-top { justify-content: center; gap: 3px; }
+  .cab-code { font-size: 8px; letter-spacing: -.04em; }
+  .cab-name { font-size: 8.5px; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+  .cab-name-full { display: none; }
+  .cab-name-short { display: block; }
+  .cab-long .cab-name { font-size: 7px; line-height: 1.2; letter-spacing: -.035em; }
+  .is-empty .cab-name { font-size: 8px; }
+  .cabinet-cell.is-low::after { right: 4px; bottom: 4px; width: 4px; height: 4px; }
+  .cabinet-foot { gap: 4px 10px; margin-top: 9px; font-size: 9px; }
+  .cabinet-foot > span:last-child { font-size: 8.5px; }
+  .inventory-meta { display: block; margin-bottom: 13px; font-size: 10.5px; }
+  .local-safe { display: flex; margin-top: 5px; font-size: 9.5px; }
+  .inventory-grid { grid-template-columns: 1fr; gap: 10px; }
+  .stock-card { min-height: 156px; padding: 15px 16px; border-radius: 18px; }
+  .stock-card h3 { margin-top: 11px; font-size: 19px; }
+  .stock-bottom { padding-top: 11px; }
+  .settings-panel { padding: 19px 17px; border-radius: 21px; }
+  .settings-head { margin-bottom: 17px; }
+  .settings-head h2 { font-size: 22px; }
+  .field-row { grid-template-columns: 1fr; gap: 0; }
+  .settings-side { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* Production-only states layered on the approved BOX/56 preview styles. */
+.bot-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bot-bubble.is-pending { border-color: #e5bf82; background: #fbf3e2; }
+.bot-bubble.is-error { border-color: #e4b5a4; background: #fbedE7; color: #7b3e2c; }
+.bot-bubble.is-local { border-color: #cddbd7; background: #eaf3ee; color: #23463a; }
+
+.chat-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.chat-actions button { min-height: 33px; padding: 0 12px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.confirm-delete { color: #fff6f3; background: #b44f36; }
+.confirm-delete:hover { background: #9c3f2a; }
+.cancel { color: #50695b; background: #edf0e6; }
+.cancel:hover { background: #e3e8db; }
+.fallback-link { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; margin-top: 8px; padding: 0 12px; border-radius: 10px; color: #f9f6ed; background: #173127; font-size: 11px; font-weight: 700; }
+.fallback-link:hover { background: #26483a; }
+.fallback-link .icon { width: 14px; height: 14px; color: var(--led); }
+
+.other-matches { margin-top: 7px; color: #86988b; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.locate-line.is-warn { color: #9b5d3e; }
+.locate-line.is-warn i { background: #e58e5c; box-shadow: 0 0 0 3px rgba(229,142,92,.14); }
+.found-badge.is-warn { color: #96542f; background: #fae5d5; }
+.found-badge.is-warn i { background: #df8754; }
+
+.locate-status { margin: -4px 1px 14px; padding: 10px 13px; border: 1px solid #b7e0cd; border-radius: 12px; display: flex; align-items: flex-start; gap: 8px; color: #246a50; background: #e7f7ee; font-size: 11px; line-height: 1.6; }
+.locate-status::before { content: ""; width: 6px; height: 6px; flex: 0 0 auto; margin-top: 5px; border-radius: 50%; background: #20ae7b; box-shadow: 0 0 0 3px rgba(32,174,123,.13); }
+.locate-status.is-error { color: #8a4a32; background: #fcf0e5; border-color: #f1c9a9; }
+.locate-status.is-error::before { background: #db8154; box-shadow: 0 0 0 3px rgba(219,129,84,.13); }
+
+button:disabled { opacity: .55; cursor: not-allowed; }
+.delete-confirm:disabled, .cancel:disabled { cursor: wait; }
+.fallback-link .icon { flex: 0 0 auto; }
+
+.form-message { min-height: 18px; margin: 11px 0 0; color: #73887a; font-size: 10.5px; line-height: 1.55; }
+.form-message.is-ok { color: #257b5b; }
+.form-message.is-error { color: #a54b31; }
+.test-result.is-ok { color: #287a5d; }
+.test-result.is-error { color: #a04d34; }
+.test-result.is-error i { background: #dc7956; }
+.test-result.is-neutral { color: #839388; }
+.connected-pill.is-warn { color: #8e5737; background: #fbe8d8; }
+.connected-pill.is-warn i { background: #d68354; }
+.connected-pill.is-offline { color: #93523c; background: #f9e6df; }
+.connected-pill.is-offline i { background: #ce6d50; }
+.online.is-offline { color: #ffb7a0; }
+.online.is-offline i { background: #ff8e72; box-shadow: 0 0 0 4px rgba(255,142,114,.12); }
+.mobile-online.is-offline { color: #a65437; }
+.mobile-online.is-offline i { background: #df7b58; box-shadow: 0 0 0 4px rgba(223,123,88,.13); }
+.status-chip.is-offline { color: #9b4d34; }
+.status-chip.is-offline i { background: #df805b; box-shadow: 0 0 0 4px rgba(223,128,91,.13); }
+
+.wifi-action .form-message { margin-top: -2px; }
+.advanced-panel[open] { padding-bottom: 20px; }
+.advanced-body { margin-top: 15px; }
+.advanced-body p { margin-top: 8px; }
+.advanced-body textarea { display: block; width: 100%; min-height: 250px; margin: 11px 0 9px; padding: 12px 13px; border: 1px solid #d3dacb; border-radius: 12px; resize: vertical; outline: none; color: #2e4236; background: #f5f3eb; font: 11px/1.55 var(--mono); tab-size: 2; }
+.advanced-body textarea:focus { border-color: #83bd9e; box-shadow: 0 0 0 3px rgba(50,225,122,.11); }
+.advanced-body .btn { min-height: 38px; }
+.advanced-body code { padding: 1px 4px; border-radius: 4px; color: #527a64; background: #edf2e9; font-family: var(--mono); font-size: 10px; }
+
+@media (max-width: 600px) {
+  .locate-status { margin-top: -2px; margin-bottom: 12px; padding: 9px 11px; font-size: 10px; }
+  .advanced-body textarea { min-height: 210px; font-size: 10px; }
+}
+
   </style>
 </head>
 <body>
-<main>
-  <h1>ESP32 元器件收纳盒</h1>
-  <p class="sub">AI 助手 · 手机端局域网控制台</p>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.45 5.48 3.72 8.75 9.2 9.2-5.48.45-8.75 3.72-9.2 9.2-.45-5.48-3.72-8.75-9.2-9.2 5.48-.45 8.75-3.72 9.2-9.2Z"/><path d="M19 2v4M17 4h4M5 17v4M3 19h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5M15 7h5M4 17h9M19 17h1"/><circle cx="12" cy="7" r="3"/><circle cx="16" cy="17" r="3"/><path d="M4 12h12M20 12h0"/><circle cx="18" cy="12" r="2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13.2 2.8-8.4 11h6.4l-.6 7.4 8.5-11.3h-6.3l.4-7.1Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.7 12s3.3-6.1 9.3-6.1 9.3 6.1 9.3 6.1-3.3 6.1-9.3 6.1S2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.2a13 13 0 0 1 17 0M6.8 12.7a8 8 0 0 1 10.4 0M10.1 16.1a3.2 3.2 0 0 1 3.8 0"/><circle cx="12" cy="19" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2V8.2Z"/><path d="m4.4 8.3 7.6 4 7.6-4M12 12.3V20"/></symbol>
+</svg>
 
-  <section class="card">
-    <div id="status" class="status">正在读取设备状态…</div>
-    <p class="hint">页面在设备内运行，没有外部 CDN。AI 用自然语言找料和管理库存；AI 不可用时，下面的本地手动查找仍然能用。</p>
-  </section>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#assistant" data-go="assistant" aria-label="BOX/56">
+      <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span><strong>BOX/56</strong><small>STORAGE OS</small></span>
+    </a>
 
-  <section class="card">
-    <h2>AI 助手</h2>
-    <p class="hint">直接说话里的文字就行：可以找料、报入库、报用量、移格位。比如“新到 5 颗 STM32，放在 A1”或“用了 2 颗 STM32”。AI 只负责理解，最终库存由 ESP32 本地校验并保存。</p>
-    <div id="chatLog" class="chatlog" aria-live="polite"></div>
-    <div id="quickExamples" class="quick-row"></div>
-    <div class="askrow">
-      <input id="chatInput" type="text" maxlength="100" placeholder="对 AI 说：帮我找 STM32F103C8T6" autocomplete="off">
-      <button id="chatSend" type="button">发送</button>
+    <div class="side-label">工作台</div>
+    <nav class="side-nav" aria-label="主导航">
+      <button class="nav-item is-active" data-go="assistant">
+        <svg class="icon"><use href="#i-spark"/></svg>
+        <span>AI 助手</span><em>1</em>
+      </button>
+      <button class="nav-item" data-go="inventory">
+        <svg class="icon"><use href="#i-grid"/></svg>
+        <span>本地找料</span><em>2</em>
+      </button>
+      <button class="nav-item" data-go="settings">
+        <svg class="icon"><use href="#i-sliders"/></svg>
+        <span>设备设置</span><em>3</em>
+      </button>
+    </nav>
+
+    <div class="side-spacer"></div>
+    <div class="side-card">
+      <div class="side-card-top">
+        <span class="online" id="sideOnline"><i></i>正在读取设备状态…</span>
+        <span class="tiny-mono">ESP32-S3</span>
+      </div>
+      <div class="side-ssid"><svg class="icon"><use href="#i-wifi"/></svg><span id="sideSsid">—</span></div>
+      <div class="side-ip" id="sideIp">—</div>
+      <div class="side-rule"></div>
+      <div class="side-meta"><span>API KEY</span><b id="sideApi">—</b></div>
+      <div class="side-meta"><span>模型</span><b id="sideModel">—</b></div>
     </div>
-    <button id="clearChat" class="small" type="button">清空对话</button>
-  </section>
+    <div class="side-foot">LOCAL UI <span>·</span> ESP32-S3</div>
+  </aside>
 
-  <section class="card" id="manualCard">
-    <h2>手动查找 <span class="hint" style="font-weight:400">/ 不调用 AI</span></h2>
-    <p class="hint">库存数据已从设备读取到本页。断网、API Key 失效或模型故障时，这里仍可搜索并定位。输入关键词会即时过滤本地库存，不消耗 AI 额度。</p>
-    <div class="askrow">
-      <input id="manualQuery" type="text" maxlength="80" placeholder="型号、名称、封装、参数或格位" autocomplete="off">
-      <button id="manualSearch" type="button">查找</button>
-    </div>
-    <div id="manualMessage" class="hint"></div>
-    <div id="manualResults" class="manual-list"></div>
-  </section>
+  <div class="workspace">
+    <header class="mobile-head">
+      <a class="brand" href="#" data-go="assistant">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>BOX/56</strong></span>
+      </a>
+      <span class="mobile-online" id="mobileOnline"><i></i>读取中…</span>
+    </header>
+    <nav class="mobile-tabs" aria-label="移动端导航">
+      <button data-go="assistant" class="is-active"><svg class="icon"><use href="#i-spark"/></svg>助手</button>
+      <button data-go="inventory"><svg class="icon"><use href="#i-grid"/></svg>找料</button>
+      <button data-go="settings"><svg class="icon"><use href="#i-sliders"/></svg>设置</button>
+    </nav>
 
-  <details class="card">
-    <summary>高级：库存数据（JSON 备份 / 修复）</summary>
-    <p class="hint">日常库存交给上面的 AI 助手；这里只用于备份、恢复或修复异常数据。当前最多 32 项。<code>led_index</code> 是灯带像素（0–299，未分配填 -1）。</p>
-    <textarea id="inventoryJson" spellcheck="false" aria-label="库存 JSON"></textarea>
-    <button id="saveInventory" type="button">保存库存 JSON</button>
-    <div id="inventoryMessage" role="status" class="hint"></div>
-  </details>
+    <!-- ────────────── AI assistant ────────────── -->
+    <section class="view is-active" id="view-assistant">
+      <div class="page-head">
+        <div>
+          <div class="kicker">WORKBENCH <span>/</span> AI ASSISTANT</div>
+          <h1>今天要找什么？</h1>
+          <p class="lede">说一句话就行。找料、入库、领用、换格位，AI 负责听懂，设备负责记准。</p>
+        </div>
+        <div class="head-chips">
+          <span class="status-chip" id="topOnline"><i></i>正在读取状态…</span>
+          <span class="head-chip" id="topModel">模型读取中…</span>
+        </div>
+      </div>
 
-  <form id="configForm" class="card" autocomplete="off">
-    <h2>模型设置</h2>
-    <label for="baseUrl">API 地址（OpenAI 兼容接口）</label>
-    <input id="baseUrl" type="url" required placeholder="https://api.deepseek.com/v1">
-    <p class="hint">必须包含版本路径，例如 https://api.deepseek.com/v1。支持 http 仅用于可信局域网内本地模型。</p>
+      <div class="assistant-layout">
+        <article class="chat-card">
+          <header class="chat-head">
+            <div class="bot-id">
+              <span class="bot-avatar"><svg class="icon"><use href="#i-spark"/></svg></span>
+              <span><strong>BOX 助手</strong><small><i></i> 在线 · 库存由本机校验</small></span>
+            </div>
+            <button class="icon-btn" id="clearChat" type="button" title="清空对话" aria-label="清空对话"><svg class="icon"><use href="#i-trash"/></svg></button>
+          </header>
 
-    <label for="model">模型名称</label>
-    <input id="model" type="text" required placeholder="deepseek-chat">
+          <div class="chat-body" id="chatBody" aria-live="polite"></div>
 
-    <label for="apiKey">API Key</label>
-    <input id="apiKey" type="password" autocomplete="new-password" placeholder="尚未设置">
-    <div class="row"><input id="clearKey" type="checkbox"><span>清除已保存的 API Key</span></div>
-    <p class="hint">留空表示保持当前 Key 不变。保存后，后续 AI 请求直接读取新配置，无需重新烧录。页面不会回显完整 Key。</p>
+          <div class="composer-area">
+            <form class="composer" id="composer">
+              <input id="composerInput" type="text" maxlength="100" autocomplete="off" placeholder="问库存、报入库、报领用…" aria-label="对 AI 说">
+              <button id="chatSend" type="submit" aria-label="发送"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+            </form>
+            <div class="composer-foot"><span>Enter 发送</span><span>AI 理解意图 <b>·</b> ESP32 本地校验库存</span></div>
+          </div>
+        </article>
 
-    <button id="save" type="submit">保存配置</button>
-    <button id="test" type="button">用已保存的配置测试模型连接</button>
-    <p class="hint">测试会向当前保存的 API 地址和模型发送一次极短的“ping”。修改字段后请先保存再测试。</p>
-    <div id="message" role="status"></div>
-  </form>
+        <aside class="rail">
+          <section class="panel map-panel">
+            <div class="panel-head">
+              <div class="panel-title"><span class="panel-dot"></span>柜位快照</div>
+              <button class="panel-link" type="button" data-go="inventory">查看库存 <svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="pulse-stats">
+              <div><strong id="statKinds">—</strong><span>种物料</span></div>
+              <div><strong id="statUnits">—</strong><span>件库存</span></div>
+              <div class="warn-stat"><strong id="statLow">—</strong><span>低库存</span></div>
+            </div>
+            <div class="occupancy-grid" id="miniGrid" aria-label="56 格柜位图"></div>
+            <div class="map-legend"><span><i class="lg-now"></i>当前定位</span><span><i class="lg-used"></i>有物料</span><span><i class="lg-empty"></i>空位</span></div>
+          </section>
 
-  <section class="card">
-    <strong>添加 Wi‑Fi / 重新配网</strong>
-    <p class="hint">保留已保存的网络和 AI 配置、库存。设备会重启并发出 <code>Box-XXXX</code> 热点，手机连接后打开 <code>http://192.168.4.1</code> 添加新网络。已保存列表最多 10 个；启动时不会主动进入配网，只有所有已保存网络都连不上时仍留在 STA 重试。</p>
-    <button id="wifiReset" type="button">进入 Wi‑Fi 配网（保留已保存网络）</button>
-    <div id="wifiMessage" role="status" class="hint"></div>
-  </section>
-</main>
+          <section class="panel local-panel">
+            <div class="local-eyebrow"><span>LOCAL FIND</span><em>不调用 AI</em></div>
+            <h3>不用 AI，也能找。</h3>
+            <p>断网、额度用完也不怕。直接从本机库存里搜。</p>
+            <button class="local-input" type="button" data-go="inventory">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <span>型号、封装或格位…</span>
+              <kbd>→</kbd>
+            </button>
+          </section>
+
+          <div class="rail-note"><span>i</span> 对话保存在此浏览器；设备重启后库存仍在。</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ────────────── Local inventory ────────────── -->
+    <section class="view" id="view-inventory">
+      <div class="page-head">
+        <div>
+          <div class="kicker">LOCAL INVENTORY <span>/</span> NO AI NEEDED</div>
+          <h1>库存，一眼看清。</h1>
+          <p class="lede">直接搜本机已保存的库存，不调用 AI、不消耗额度。点「定位」，设备屏幕和灯带就会指向它。</p>
+        </div>
+        <div class="head-chips">
+          <span class="status-chip"><i></i>本地数据可用</span>
+          <span class="head-chip" id="inventoryTotalChip">读取中…</span>
+        </div>
+      </div>
+
+      <div class="inventory-toolbar">
+        <label class="big-search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="inventorySearch" type="search" maxlength="80" placeholder="搜型号、名称、封装或格位…" aria-label="搜索本地库存">
+          <span class="search-hint">⌘ K</span>
+        </label>
+        <div class="filter-group" role="group" aria-label="筛选库存">
+          <button type="button" class="filter-btn is-active" data-filter="all">全部 <span id="filterAllCount">—</span></button>
+          <button type="button" class="filter-btn" data-filter="low">低库存 <span id="filterLowCount">—</span></button>
+        </div>
+      </div>
+
+      <section class="cabinet-panel" aria-labelledby="cabinetTitle">
+        <div class="cabinet-head">
+          <div>
+            <div class="cabinet-kicker">56-CELL CABINET <span>/</span> ALL COMPARTMENTS</div>
+            <h2 id="cabinetTitle">56 格柜位快照</h2>
+          </div>
+          <div class="cabinet-legend" aria-label="柜位状态图例">
+            <span><i class="legend-match"></i>绿色高亮 = 查询匹配 / 定位</span>
+            <span><i class="legend-filled"></i>有物料</span>
+            <span><i class="legend-empty"></i>空位</span>
+          </div>
+        </div>
+        <div class="cabinet-grid" id="cabinetGrid" aria-label="全部 56 个格位"></div>
+        <div class="cabinet-foot">
+          <span id="cabinetSummary">正在读取库存…</span>
+          <span><i class="led-dot"></i>高亮颜色与设备实际灯带一致 · 绿光</span>
+        </div>
+      </section>
+
+      <div class="inventory-meta">
+        <span id="resultCount">正在读取本地库存…</span>
+        <span class="local-safe"><i></i>页面内数据来自设备，不经过云端</span>
+      </div>
+      <div class="locate-status" id="locateStatus" role="status" aria-live="polite" hidden></div>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+      <div class="empty-state" id="emptyState" hidden><span id="emptyText">没有找到匹配的物料。</span><button type="button" id="resetSearch">清除搜索</button></div>
+    </section>
+
+    <!-- ────────────── Settings ────────────── -->
+    <section class="view" id="view-settings">
+      <div class="page-head">
+        <div>
+          <div class="kicker">DEVICE SETTINGS <span>/</span> LOCAL CONTROL</div>
+          <h1>设备与模型。</h1>
+          <p class="lede">所有配置保存在设备本地。API Key 不回显、不写日志，只有可信的家庭局域网才能打开这个页面。</p>
+        </div>
+        <div class="head-chips"><span class="status-chip" id="settingsOnlineChip"><i></i>正在读取状态…</span></div>
+      </div>
+
+      <div class="settings-grid">
+        <form class="settings-panel model-panel" id="modelForm">
+          <div class="settings-head">
+            <div><div class="settings-eyebrow">MODEL SERVICE</div><h2>模型服务</h2></div>
+            <span class="connected-pill" id="modelConfigPill"><i></i>读取中…</span>
+          </div>
+          <div class="field">
+            <label for="baseUrl">API 地址 <small>OpenAI 兼容接口</small></label>
+            <div class="input-shell"><input id="baseUrl" type="url" placeholder="https://api.deepseek.com/v1" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="model">模型名称</label>
+              <div class="input-shell"><input id="model" type="text" placeholder="deepseek-chat" spellcheck="false" autocomplete="off"></div>
+            </div>
+            <div class="field">
+              <label for="apiKey">API Key <small id="keyStateLabel">读取中…</small></label>
+              <div class="input-shell key-shell"><input id="apiKey" type="password" placeholder="正在读取配置…" autocomplete="new-password"><button type="button" class="eye" aria-label="显示或隐藏 API Key"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+            </div>
+          </div>
+          <label class="check-line"><input id="clearKey" type="checkbox"><span>清除已保存的 API Key</span></label>
+          <p class="field-help">留空表示保持当前 Key。页面不会显示完整内容。</p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-dark" id="save">保存配置</button>
+            <button type="button" class="btn btn-light" id="testModel"><svg class="icon"><use href="#i-bolt"/></svg>测试连接</button>
+          </div>
+          <p class="form-message" id="message" role="status" aria-live="polite"></p>
+          <div class="test-result is-neutral" id="testResult"><i></i><span>尚未测试模型连接</span></div>
+        </form>
+
+        <div class="settings-side">
+          <section class="settings-panel">
+            <div class="settings-head">
+              <div><div class="settings-eyebrow">NETWORK &amp; DEVICE</div><h2>网络与设备</h2></div>
+              <span class="connected-pill" id="devicePill"><i></i>读取中…</span>
+            </div>
+            <div class="device-rows">
+              <div><span>Wi‑Fi</span><strong id="deviceSsid">—</strong></div>
+              <div><span>局域网 IP</span><strong class="mono" id="deviceIp">—</strong></div>
+              <div><span>硬件</span><strong>ESP32-S3 · V1.1</strong></div>
+            </div>
+            <div class="settings-rule"></div>
+            <div class="wifi-action">
+              <div><strong>添加 Wi‑Fi / 重新配网</strong><p>保留已保存网络、AI 配置和库存。设备会暂时离线并发出 <code>Box-XXXX</code> 热点。</p></div>
+              <button type="button" class="btn btn-orange" id="wifiReset">进入配网</button>
+              <p class="form-message" id="wifiMessage" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <details class="settings-panel advanced-panel">
+            <summary><span><span class="settings-eyebrow">DATA &amp; RECOVERY</span><strong>库存 JSON · 备份 / 修复</strong></span><svg class="icon chev"><use href="#i-arrow"/></svg></summary>
+            <div class="advanced-body">
+              <p>用于完整备份、恢复或修复库存数据。日常找料用上面的“本地找料”或 AI 助手。最多 32 项；<code>led_index</code> 为灯带像素（0–299，未分配填 -1）。</p>
+              <textarea id="inventoryJson" spellcheck="false" aria-label="库存 JSON"></textarea>
+              <button type="button" class="btn btn-dark" id="saveInventory">保存库存 JSON</button>
+              <p class="form-message" id="inventoryMessage" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
 <script>
-const $ = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* BOX/56 embedded admin UI. All inventory writes are validated by the ESP32. */
 
-/* ---------------- AI conversation ---------------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
 const CHAT_KEY = 'boxAssistantHistoryV1';
+const SLOT_RE = /^([A-Ga-g])0?([1-8])$/;
+const SLOT_LETTERS = 'ABCDEFG';
+let inventoryItems = [];
+let filterMode = 'all';
+let locatedSlot = null;
 let chatHistory = [];
 let chatBusy = false;
-const examples = [
-  '帮我找 STM32F103C8T6',
-  '新到 5 颗 STM32F103C8T6，放在 A1',
-  '用了 2 颗 STM32F103C8T6',
-  '3.3V 稳压芯片在哪？'
-];
+let savedKeySet = false;
 
-function loadChatHistory() {
-  try {
-    const raw = localStorage.getItem(CHAT_KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (Array.isArray(data)) chatHistory = data.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-20);
-    }
-  } catch (_) { chatHistory = []; }
-  for (const message of chatHistory) addBubble(message.role, message.content, false);
-  if (!chatHistory.length) addBubble('assistant', '你好，我是收纳盒 AI 助手。\n可以让我找料，也可以告诉我“新到 5 颗 STM32，放在 A1”或“用了 2 颗 STM32”，我来记账。', false);
+/* ───────────────────────── small UI helpers ───────────────────────── */
+
+let toastTimer = 0;
+function toast(message, isError = false) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('is-error', isError);
+  el.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-show'), 2800);
 }
 
-function saveChatHistory() {
+function setMessage(el, text, kind = '') {
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.remove('is-ok', 'is-error', 'is-neutral');
+  if (kind) el.classList.add(`is-${kind}`);
+}
+
+function normalizeSlot(slot) {
+  const m = SLOT_RE.exec(String(slot ?? '').trim());
+  if (!m) return null;
+  return m[1].toUpperCase() + String(Number(m[2])).padStart(2, '0');
+}
+
+function slotKey(slot) {
+  return normalizeSlot(slot) || String(slot ?? '').trim();
+}
+
+function compactName(name) {
+  let s = String(name ?? '').replace(/\s+/g, '');
+  s = s.replace(/(电阻|电容)$/, '');
+  if (s.length <= 7) return s;
+  return s.slice(0, 7).replace(/[-_/]+$/, '');
+}
+
+function adaptInventory(rawItems) {
+  return (Array.isArray(rawItems) ? rawItems : []).map(item => {
+    const led = Number(item.led_index);
+    return {
+      id: String(item.id ?? ''),
+      name: String(item.name ?? ''),
+      model: String(item.model ?? ''),
+      package: String(item.package ?? ''),
+      value: String(item.value ?? ''),
+      slot: String(item.slot ?? ''),
+      quantity: Number(item.quantity) || 0,
+      min: Number(item.min_quantity) || 0,
+      led: Number.isFinite(led) ? led : -1,
+      short: compactName(item.name)
+    };
+  });
+}
+
+function cabinetItem(slot) {
+  return inventoryItems.find(item => normalizeSlot(item.slot) === slot) || null;
+}
+
+function inventorySummary() {
+  const units = inventoryItems.reduce((sum, item) => sum + item.quantity, 0);
+  const low = inventoryItems.filter(item => item.quantity < item.min).length;
+  return { kinds: inventoryItems.length, units, low };
+}
+
+function healthLabel(item) {
+  if (item.quantity === 0) return { text: '库存为 0', warn: true };
+  if (item.quantity < item.min) return { text: '低于最低', warn: true };
+  return { text: '库存正常', warn: false };
+}
+
+function slotPosition(slot) {
+  const n = normalizeSlot(slot);
+  return n ? `${n[0]} 行 · 第 ${n.slice(1)} 格` : '自定义格位';
+}
+
+/* ───────────────────────── navigation ───────────────────────── */
+
+function go(view) {
+  if (!['assistant', 'inventory', 'settings'].includes(view)) view = 'assistant';
+  for (const section of $$('.view')) section.classList.toggle('is-active', section.id === `view-${view}`);
+  for (const button of $$('.nav-item')) button.classList.toggle('is-active', button.dataset.go === view);
+  for (const button of $$('.mobile-tabs button')) button.classList.toggle('is-active', button.dataset.go === view);
+  try { history.replaceState(null, '', `#${view}`); } catch (_) { /* embedded/file preview contexts may restrict it */ }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+for (const el of $$('[data-go]')) {
+  el.addEventListener('click', event => {
+    event.preventDefault();
+    go(el.dataset.go);
+  });
+}
+
+/* ───────────────────────── 56-cell cabinet ───────────────────────── */
+
+function renderMiniGrid() {
+  const grid = $('#miniGrid');
+  if (!grid) return;
+  let html = '';
+  for (const row of SLOT_LETTERS) {
+    for (let col = 1; col <= 8; col++) {
+      const slot = `${row}${String(col).padStart(2, '0')}`;
+      const item = cabinetItem(slot);
+      const low = item && item.quantity < item.min;
+      const classes = ['grid-cell'];
+      if (item) classes.push('used'); else classes.push('blank');
+      if (low) classes.push('low');
+      if (item && locatedSlot === slot) classes.push('now');
+      const label = item ? `${slot} · ${item.name}` : `${slot} · 空位`;
+      html += `<div class="${classes.join(' ')}" title="${esc(label)}" aria-label="${esc(label)}">${slot}</div>`;
+    }
+  }
+  grid.innerHTML = html;
+}
+
+function renderCabinet(shown, filtering) {
+  const grid = $('#cabinetGrid');
+  if (!grid) return;
+  const matches = new Set(shown.map(item => normalizeSlot(item.slot)).filter(Boolean));
+  let filled = 0;
+  let html = '';
+  let matchedSlots = 0;
+  for (const row of SLOT_LETTERS) {
+    for (let col = 1; col <= 8; col++) {
+      const slot = `${row}${String(col).padStart(2, '0')}`;
+      const item = cabinetItem(slot);
+      if (item) filled++;
+      const classes = ['cabinet-cell', item ? 'is-filled' : 'is-empty'];
+      if (item && item.quantity < item.min) classes.push('is-low');
+      const isMatch = !!(item && filtering && matches.has(slot));
+      if (isMatch) { classes.push('is-match'); matchedSlots++; }
+      if (item && locatedSlot === slot) classes.push('is-selected');
+      if (item && filtering && !isMatch && locatedSlot !== slot) classes.push('is-dim');
+      if (item && (item.name.length > 11 || item.short.length > 5)) classes.push('cab-long');
+      const title = `${slot} · ${item ? item.name : '空位'}`;
+      const name = item
+        ? `<span class="cab-name-full">${esc(item.name)}</span><span class="cab-name-short">${esc(item.short)}</span>`
+        : '空位';
+      html += `<div class="${classes.join(' ')}" role="listitem" title="${esc(title)}" aria-label="${esc(title)}" data-cab-slot="${item ? slot : ''}">` +
+        `<div class="cab-cell-top"><span class="cab-code">${slot}</span>` +
+        (item ? `<span class="cab-qty">${esc(item.quantity)}件</span>` : '') +
+        `</div><div class="cab-name">${name}</div></div>`;
+    }
+  }
+  grid.innerHTML = html;
+  const empty = 56 - filled;
+  const mappedKinds = new Set(inventoryItems.map(item => normalizeSlot(item.slot)).filter(Boolean)).size;
+  const unmapped = inventoryItems.length - mappedKinds;
+  let text = filtering
+    ? `匹配 ${matchedSlots} 格 · ${filled} 格有物料 / ${empty} 格空位`
+    : `${filled} 格有物料 · ${empty} 格空位`;
+  if (unmapped > 0) text += ` · 另有 ${unmapped} 项自定义格位`;
+  $('#cabinetSummary').textContent = text;
+}
+
+/* ───────────────────────── local inventory view ───────────────────────── */
+
+function renderInventory() {
+  const grid = $('#inventoryGrid');
+  if (!grid) return;
+  const query = ($('#inventorySearch')?.value || '').trim().toLowerCase();
+  const terms = query ? query.split(/\s+/).filter(Boolean) : [];
+  const shown = inventoryItems.filter(item => {
+    if (filterMode === 'low' && item.quantity >= item.min) return false;
+    const hay = [item.id, item.name, item.model, item.package, item.value, item.slot, normalizeSlot(item.slot) || ''].join(' ').toLowerCase();
+    return terms.every(term => hay.includes(term));
+  });
+  grid.innerHTML = shown.map(item => {
+    const health = healthLabel(item);
+    const selected = slotKey(item.slot) === locatedSlot;
+    const slot = item.slot || '—';
+    const title = item.name || item.model || '未命名物料';
+    return `<article class="stock-card">` +
+      `<div class="stock-top"><span class="slot-chip${selected ? ' selected' : ''}">${esc(slot)}</span>` +
+      `<span class="health-chip${health.warn ? ' warn' : ''}">${health.text}</span></div>` +
+      `<h3>${esc(title)}</h3><p class="stock-desc">${esc(item.model || '—')} · ${esc(item.package || '—')}</p>` +
+      `<div class="stock-bottom"><div><div class="stock-amount"><strong>${esc(item.quantity)}</strong><small>件</small></div>` +
+      `<span class="stock-min">最低 ${esc(item.min)} 件 · LED ${item.led >= 0 ? '#' + esc(item.led) : '未分配'}</span></div>` +
+      `<button class="locate-btn" type="button" data-locate-id="${esc(item.id)}">定位 <svg class="icon"><use href="#i-arrow"/></svg></button></div></article>`;
+  }).join('');
+
+  const summary = inventorySummary();
+  const filtering = terms.length > 0 || filterMode !== 'all';
+  renderCabinet(shown, filtering);
+  renderMiniGrid();
+  $('#resultCount').textContent = shown.length === inventoryItems.length
+    ? `本地库存 ${summary.kinds} 种 · ${summary.units} 件`
+    : `匹配 ${shown.length} 种 · 共 ${summary.kinds} 种 / ${summary.units} 件`;
+  const emptyEl = $('#emptyState');
+  emptyEl.hidden = shown.length !== 0;
+  grid.hidden = shown.length === 0;
+  const emptyText = $('#emptyText');
+  if (emptyText) emptyText.textContent = inventoryItems.length === 0 ? '设备里还没有物料。' : '没有找到匹配的物料。';
+  $('#inventoryTotalChip').textContent = inventoryItems.length === 0 ? '暂无物料' : `${summary.kinds} 种 · ${summary.units} 件`;
+  $('#filterAllCount').textContent = String(summary.kinds);
+  $('#filterLowCount').textContent = String(summary.low);
+  $('#statKinds').textContent = String(summary.kinds);
+  $('#statUnits').textContent = String(summary.units);
+  $('#statLow').textContent = String(summary.low);
+}
+
+function setLocateStatus(text, isError = false) {
+  const el = $('#locateStatus');
+  if (!el) return;
+  if (!text) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.classList.toggle('is-error', !!isError);
+  el.textContent = text;
+}
+
+function locatedResultText(item, d) {
+  const name = item?.model || item?.name || '物料';
+  const slot = item?.slot || '—';
+  if (d.led_applied) return `已定位 ${name} · 格位 ${slot}。设备屏幕已显示，灯带绿光已点亮。`;
+  if (d.led_index < 0) return `已定位 ${name} · 格位 ${slot}。设备屏幕已显示，但该物料尚未分配灯带像素。`;
+  return `已定位 ${name} · 格位 ${slot}。设备屏幕已显示，但灯带命令异常：${d.led_error || '未知错误'}。`;
+}
+
+async function locateItem(item, button = null) {
+  if (!item || !item.id) return;
+  if (button) button.disabled = true;
+  try {
+    const res = await fetch('/api/locate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: item.id })
+    });
+    let d;
+    try { d = await res.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + res.status + '）'); }
+    if (!res.ok || !d.success) throw new Error(d.error || `定位失败（HTTP ${res.status}）`);
+    locatedSlot = slotKey(item.slot);
+    renderInventory();
+    const text = locatedResultText(item, d);
+    setLocateStatus(text, !d.led_applied);
+    toast(text, !d.led_applied);
+  } catch (e) {
+    const text = '定位失败：' + (e.message || e);
+    setLocateStatus(text, true);
+    toast(text, true);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function bindLocalFind() {
+  const search = $('#inventorySearch');
+  if (!search) return;
+  search.addEventListener('input', () => {
+    locatedSlot = null;
+    setLocateStatus('');
+    renderInventory();
+  });
+  $('#inventoryGrid').addEventListener('click', event => {
+    const button = event.target.closest('[data-locate-id]');
+    if (!button) return;
+    const item = inventoryItems.find(x => x.id === button.dataset.locateId);
+    locateItem(item, button);
+  });
+  $('#cabinetGrid').addEventListener('click', event => {
+    const cell = event.target.closest('[data-cab-slot]');
+    if (!cell || !cell.dataset.cabSlot) return;
+    const item = cabinetItem(cell.dataset.cabSlot);
+    if (item) locateItem(item);
+  });
+  for (const button of $$('.filter-btn')) {
+    button.addEventListener('click', () => {
+      filterMode = button.dataset.filter;
+      locatedSlot = null;
+      setLocateStatus('');
+      for (const b of $$('.filter-btn')) b.classList.toggle('is-active', b === button);
+      renderInventory();
+    });
+  }
+  $('#resetSearch').addEventListener('click', () => {
+    search.value = '';
+    filterMode = 'all';
+    locatedSlot = null;
+    setLocateStatus('');
+    for (const b of $$('.filter-btn')) b.classList.toggle('is-active', b.dataset.filter === 'all');
+    renderInventory();
+    search.focus();
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      go('inventory');
+      search.focus();
+    }
+  });
+}
+
+/* ───────────────────────── AI assistant conversation ───────────────────────── */
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    chatHistory = Array.isArray(data)
+      ? data.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-20)
+      : [];
+  } catch (_) { chatHistory = []; }
+}
+
+function saveHistory() {
   try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatHistory)); } catch (_) {}
 }
 
+function appendHistory(role, text) {
+  chatHistory.push({ role, content: text });
+  if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+  saveHistory();
+}
+
 function addBubble(role, text, remember = true) {
-  const el = document.createElement('div');
-  el.className = 'bubble ' + (role === 'user' ? 'user' : role === 'local' ? 'local' : 'assistant');
-  el.textContent = text;
-  $('chatLog').appendChild(el);
-  if (remember && role !== 'local') {
-    chatHistory.push({role, content: text});
-    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
-    saveChatHistory();
+  if (!chatBody) return null;
+  let bubble;
+  let content = null;
+  if (role === 'user') {
+    bubble = document.createElement('div');
+    bubble.className = 'msg user';
+    bubble.textContent = text;
+    chatBody.appendChild(bubble);
+  } else {
+    const row = document.createElement('div');
+    row.className = 'bot-row';
+    const avatar = document.createElement('span');
+    avatar.className = 'tiny-avatar';
+    avatar.textContent = 'B';
+    content = document.createElement('div');
+    content.className = 'bot-content';
+    bubble = document.createElement('div');
+    bubble.className = 'bot-bubble' + (role === 'local' ? ' is-local' : '');
+    bubble.textContent = text;
+    content.appendChild(bubble);
+    row.appendChild(avatar);
+    row.appendChild(content);
+    chatBody.appendChild(row);
   }
-  $('chatLog').scrollTop = $('chatLog').scrollHeight;
-  return el;
+  if (remember && role !== 'local') appendHistory(role, text);
+  chatBody.scrollTop = chatBody.scrollHeight;
+  return { bubble, content };
 }
 
-function renderFindCard(matches, d) {
-  if (!matches || !matches.length) return null;
+function renderQuickExamples() {
+  const holder = $('#quickExamples');
+  if (!holder) return;
+  const first = inventoryItems[0];
+  const prompts = [];
+  if (first) {
+    const label = first.model || first.name || 'STM32F103C8T6';
+    prompts.push(`帮我找 ${label}`);
+    prompts.push(`新到 5 颗 ${label}，放在 ${first.slot || 'A01'}`);
+    prompts.push(`用了 2 颗 ${label}`);
+  } else {
+    prompts.push('帮我找 STM32F103C8T6', '新到 5 颗 STM32F103C8T6，放在 A1', '用了 2 颗 STM32F103C8T6');
+  }
+  prompts.push('列出低库存物料');
+  holder.replaceChildren(...prompts.map(text => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.fill = text;
+    button.textContent = text;
+    return button;
+  }));
+}
+
+function mountConversation() {
+  loadHistory();
+  chatBody.replaceChildren();
+  const welcome = addBubble('assistant', '下午好，我是 BOX 助手。\n直接告诉我要找什么，或者报一句入库、领用。', false);
+  if (welcome) {
+    const quick = document.createElement('div');
+    quick.className = 'quick-list';
+    quick.id = 'quickExamples';
+    welcome.content.appendChild(quick);
+    renderQuickExamples();
+  }
+  for (const message of chatHistory) addBubble(message.role, message.content, false);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function otherMatchesHtml(matches) {
+  if (!Array.isArray(matches) || matches.length <= 1) return '';
+  const names = matches.slice(1).map(x => `${esc(x.model || x.name || '?')}${x.slot ? `（${esc(x.slot)}）` : ''}`).join('、');
+  return `<div class="other-matches">其他候选：${names}</div>`;
+}
+
+function makeFindCard(matches, d) {
+  if (!Array.isArray(matches) || !matches.length) return null;
   const p = matches[0];
-  const ledText = d.led_applied
-    ? `LED 像素 ${d.led_index} 收到点亮命令`
-    : (d.led_index < 0 ? '未分配灯带像素' : `LED 命令异常：${d.led_error || 'unknown'}`);
-  const box = document.createElement('div');
-  box.className = 'find-card';
-  box.innerHTML =
-    `<div class="resultName">${esc(p.name)}</div>` +
-    `<div class="resultModel">${esc(p.model)}</div>` +
-    `<div class="kv">` +
-    `<span>格位</span><span><strong>${esc(p.slot || '-')}</strong></span>` +
-    `<span>封装</span><span>${esc(p.package || '-')}</span>` +
-    `<span>库存</span><span>${esc(p.quantity)}（最低 ${esc(p.min_quantity)}）</span>` +
-    `<span>参数</span><span>${esc(p.value || '-')}</span>` +
-    `<span>灯带</span><span>${esc(ledText)}</span>` +
-    (matches.length > 1 ? `<span>其他候选</span><span>${esc(matches.slice(1).map(x => x.model).join('、'))}</span>` : '') +
+  const ledIndex = Number.isFinite(Number(p.led_index)) ? Number(p.led_index) : Number(d.led_index);
+  const ledApplied = !!d.led_applied;
+  const ledMissing = !ledApplied && !(ledIndex >= 0);
+  const warn = !ledApplied;
+  let ledLine = '设备屏幕已显示 <span>·</span> 灯带命令已发送';
+  if (ledApplied) ledLine = '设备屏幕已显示 <span>·</span> 灯带绿光已点亮';
+  else if (ledMissing) ledLine = '设备屏幕已显示 <span>·</span> 该格尚未分配灯带像素';
+  else ledLine = `设备屏幕已显示 <span>·</span> 灯带命令异常：${esc(d.led_error || '未知错误')}`;
+  const card = document.createElement('div');
+  card.className = 'find-card';
+  card.innerHTML =
+    `<div class="slot-tile"><span class="slot-cap">格位</span><strong class="slot-code">${esc(p.slot || '—')}</strong><span class="slot-pos">${esc(slotPosition(p.slot))}</span></div>` +
+    `<div class="find-info"><div class="find-top"><div><h3>${esc(p.name || p.model || '未命名物料')}</h3>` +
+    `<div class="find-sub">${esc(p.model || '—')} <span>·</span> ${esc(p.package || '—')}</div></div>` +
+    `<span class="found-badge${warn ? ' is-warn' : ''}"><i></i>${warn ? '屏幕已显示' : '已定位'}</span></div>` +
+    `<div class="stat-row"><div class="stat-box"><span>库存</span><strong>${esc(p.quantity)}<small> 件</small></strong></div>` +
+    `<div class="stat-box"><span>最低</span><strong>${esc(p.min_quantity)}<small> 件</small></strong></div>` +
+    `<div class="stat-box"><span>LED</span><strong>${ledIndex >= 0 ? '#' + esc(ledIndex) : '—'}</strong></div></div>` +
+    `<div class="locate-line${warn ? ' is-warn' : ''}"><i></i>${ledLine}</div>` +
+    otherMatchesHtml(matches) +
     `</div>`;
-  return box;
+  return card;
 }
 
-async function sendAssistant(text) {
-  const message = (text ?? $('chatInput').value).trim();
+function addFallbackLink(content) {
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'fallback-link';
+  link.innerHTML = '去本地找料 <svg class="icon"><use href="#i-arrow"/></svg>';
+  link.addEventListener('click', () => {
+    go('inventory');
+    $('#inventorySearch').focus();
+  });
+  content.appendChild(link);
+}
+
+async function sendAssistant(inputText) {
+  const message = String(inputText ?? composerInput.value).trim();
   if (!message || chatBusy) return;
   chatBusy = true;
-  $('chatSend').disabled = true;
-  $('chatInput').value = '';
-  const history = chatHistory.slice(-8).map(m => ({role: m.role, content: m.content}));
+  chatSend.disabled = true;
+  composerInput.value = '';
+  const history = chatHistory.slice(-8).map(m => ({ role: m.role, content: m.content }));
   addBubble('user', message);
-  const thinking = addBubble('assistant', 'AI 正在思考…', false);
+  const pending = addBubble('assistant', 'AI 正在思考…', false);
+  const { bubble, content } = pending;
   try {
     const res = await fetch('/api/assistant', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({message, history})
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history })
     });
     let d;
     try { d = await res.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + res.status + '）'); }
     if (!d.reply && !d.error) throw new Error('AI 返回空响应');
     const finalText = d.reply || d.error;
-    thinking.textContent = finalText;
+    bubble.textContent = finalText;
     if (d.success) {
-      chatHistory.push({role: 'assistant', content: finalText});
-      saveChatHistory();
+      appendHistory('assistant', finalText);
       if (d.action === 'find' && d.matches && d.matches.length) {
-        const card = renderFindCard(d.matches, d);
-        if (card) thinking.appendChild(card);
+        locatedSlot = slotKey(d.matches[0].slot);
+        const card = makeFindCard(d.matches, d);
+        if (card) content.appendChild(card);
+        renderInventory();
       }
       if (d.requires_confirmation && d.pending_delete_id) {
-        thinking.classList.add('pending');
+        bubble.classList.add('is-pending');
         const actions = document.createElement('div');
         actions.className = 'chat-actions';
         const confirm = document.createElement('button');
         confirm.type = 'button'; confirm.className = 'confirm-delete'; confirm.textContent = '确认删除';
         const cancel = document.createElement('button');
         cancel.type = 'button'; cancel.className = 'cancel'; cancel.textContent = '取消';
-        confirm.onclick = async () => {
+        confirm.addEventListener('click', async () => {
           confirm.disabled = true; cancel.disabled = true;
           try {
-            const r = await fetch('/api/assistant/confirm-delete', {method: 'POST',
-              headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: d.pending_delete_id})});
-            const x = await r.json();
-            if (!x.success) throw new Error(x.error || '删除失败');
-            addBubble('assistant', x.reply || '已删除。');
+            const r = await fetch('/api/assistant/confirm-delete', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: d.pending_delete_id })
+            });
+            let x;
+            try { x = await r.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + r.status + '）'); }
+            if (!r.ok || !x.success) throw new Error(x.error || '删除失败');
+            bubble.classList.remove('is-pending');
             actions.remove();
+            addBubble('assistant', x.reply || '已删除。');
             await loadInventory(true);
-            renderManual();
-          } catch (e) { addBubble('assistant', '删除失败：' + (e.message || e)); }
-        };
-        cancel.onclick = () => { actions.remove(); addBubble('assistant', '好的，已取消删除。'); };
-        actions.append(confirm, cancel); thinking.appendChild(actions);
+          } catch (e) {
+            confirm.disabled = false; cancel.disabled = false;
+            toast('删除失败：' + (e.message || e), true);
+          }
+        });
+        cancel.addEventListener('click', () => {
+          actions.remove();
+          bubble.classList.remove('is-pending');
+          addBubble('assistant', '好的，已取消删除。');
+        });
+        actions.append(confirm, cancel);
+        content.appendChild(actions);
       }
-      if (d.changed) { await loadInventory(true); renderManual(); }
+      if (d.changed) await loadInventory(true);
     } else {
-      thinking.classList.add('pending');
-      chatHistory.push({role: 'assistant', content: finalText});
-      saveChatHistory();
-      if (d.fallback === 'manual') $('manualQuery').focus();
+      bubble.classList.add('is-error');
+      appendHistory('assistant', finalText);
+      if (d.fallback === 'manual') addFallbackLink(content);
     }
   } catch (e) {
-    thinking.textContent = 'AI 请求失败：' + (e.message || e) + '\n请稍后重试，或在下方“手动查找”中直接搜索本地库存。';
+    bubble.classList.add('is-error');
+    bubble.textContent = 'AI 请求失败：' + (e.message || e) + '\n请稍后重试，或到“本地找料”直接搜索设备里的库存。';
+    const link = document.createElement('button');
+    link.type = 'button'; link.className = 'fallback-link'; link.textContent = '去本地找料';
+    link.addEventListener('click', () => { go('inventory'); $('#inventorySearch').focus(); });
+    content.appendChild(link);
   } finally {
-    chatBusy = false; $('chatSend').disabled = false; $('chatInput').focus();
-    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    chatBusy = false;
+    chatSend.disabled = false;
+    composerInput.focus();
+    chatBody.scrollTop = chatBody.scrollHeight;
   }
 }
 
-$('chatSend').addEventListener('click', () => sendAssistant());
-$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAssistant(); });
-$('clearChat').addEventListener('click', () => {
-  chatHistory = []; saveChatHistory(); $('chatLog').innerHTML = '';
-  addBubble('assistant', '对话已清空。要找到什么？', false);
-});
-for (const example of examples) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'quick'; b.textContent = example;
-  b.addEventListener('click', () => { $('chatInput').value = example; $('chatInput').focus(); });
-  $('quickExamples').appendChild(b);
-}
-
-/* ---------------- Manual local search fallback ---------------- */
-let inventoryItems = [];
-
-function renderManual() {
-  const raw = $('manualQuery').value.trim().toLowerCase();
-  const terms = raw ? raw.split(/\s+/).filter(Boolean) : [];
-  const items = inventoryItems.filter(item => {
-    if (!terms.length) return true;
-    const hay = [item.id, item.name, item.model, item.package, item.value, item.slot].join(' ').toLowerCase();
-    return terms.every(term => hay.includes(term));
+function bindAssistant() {
+  $('#composer').addEventListener('submit', event => {
+    event.preventDefault();
+    sendAssistant();
   });
-  $('manualMessage').textContent = `本地库存 ${inventoryItems.length} 项，匹配 ${items.length} 项（不调用 AI）`;
-  if (!items.length) {
-    $('manualResults').innerHTML = '<p class="hint">没有匹配的本地物料。</p>';
-    return;
-  }
-  $('manualResults').innerHTML = items.map(item =>
-    `<div class="manual-item">` +
-    `<div class="manual-slot">${esc(item.slot || '-')}</div>` +
-    `<div class="manual-text"><div class="manual-title">${esc(item.model || item.name)}</div>` +
-    `<div class="manual-meta">${esc(item.name)} · ${esc(item.package || '-')} · 数量 ${esc(item.quantity)} · LED #${esc(item.led_index)}</div></div>` +
-    `<button type="button" class="locate" data-id="${esc(item.id)}">定位</button>` +
-    `</div>`
-  ).join('');
+  $('#chatBody').addEventListener('click', event => {
+    const chip = event.target.closest('[data-fill]');
+    if (!chip) return;
+    composerInput.value = chip.dataset.fill;
+    composerInput.focus();
+    composerInput.setSelectionRange(composerInput.value.length, composerInput.value.length);
+  });
+  $('#clearChat').addEventListener('click', () => {
+    chatHistory = [];
+    saveHistory();
+    mountConversation();
+    composerInput.focus();
+    toast('对话已清空');
+  });
 }
 
-$('manualResults').addEventListener('click', async event => {
-  const button = event.target.closest('button.locate');
-  if (!button) return;
-  button.disabled = true;
-  $('manualMessage').textContent = '正在让设备显示并定位…';
-  try {
-    const res = await fetch('/api/locate', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({id: button.dataset.id})});
-    const d = await res.json();
-    if (!d.success) throw new Error(d.error || '定位失败');
-    const item = d.item;
-    $('manualMessage').textContent = `已定位 ${item.model}：格位 ${item.slot || '-'}，屏幕已经显示。` +
-      (d.led_applied ? ` LED 像素 ${d.led_index} 已收到命令。` : ` LED 命令：${d.led_error || '未分配'}。`);
-  } catch (e) {
-    $('manualMessage').textContent = '定位失败：' + (e.message || e);
-  } finally { button.disabled = false; }
-});
-$('manualQuery').addEventListener('input', renderManual);
-$('manualSearch').addEventListener('click', renderManual);
+/* ───────────────────────── settings and network ───────────────────────── */
 
-/* ---------------- Settings, backup and Wi-Fi ---------------- */
-const form = $('configForm');
-let savedKeySet = false;
+function setPill(el, text, kind = '') {
+  if (!el) return;
+  el.innerHTML = `<i></i>${esc(text)}`;
+  el.classList.remove('is-warn', 'is-offline');
+  if (kind) el.classList.add(`is-${kind}`);
+}
+
+function updateOnlineUi(d) {
+  const online = !!d.connected;
+  const ssid = d.wifi_ssid || '未连接';
+  const ip = d.wifi_ip || '—';
+  const modelName = d.model || '—';
+  for (const el of [$('#sideOnline'), $('#mobileOnline'), $('#topOnline'), $('#settingsOnlineChip')]) {
+    if (!el) continue;
+    el.innerHTML = `<i></i>${online ? '设备在线' : '设备离线'}`;
+    el.classList.toggle('is-offline', !online);
+    if (el.classList.contains('status-chip')) el.classList.toggle('is-offline', !online);
+  }
+  $('#sideSsid').textContent = ssid;
+  $('#sideIp').textContent = ip;
+  $('#sideApi').textContent = savedKeySet ? '已设置' : '未设置';
+  $('#sideModel').textContent = modelName;
+  $('#topModel').textContent = modelName;
+  $('#deviceSsid').textContent = ssid;
+  $('#deviceIp').textContent = ip;
+  setPill($('#devicePill'), online ? '在线' : '离线', online ? '' : 'offline');
+  setPill($('#modelConfigPill'), savedKeySet ? '已配置' : '未配置', savedKeySet ? '' : 'warn');
+  $('#keyStateLabel').textContent = savedKeySet ? '已保存' : '未设置';
+}
 
 async function loadConfig() {
   try {
-    const res = await fetch('/api/config', {cache: 'no-store'});
+    const res = await fetch('/api/config', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
-    $('baseUrl').value = d.base_url || '';
-    $('model').value = d.model || '';
+    $('#baseUrl').value = d.base_url || '';
+    $('#model').value = d.model || '';
     savedKeySet = !!d.api_key_set;
-    $('apiKey').value = '';
-    $('apiKey').placeholder = savedKeySet ? '已保存（留空保持当前 Key）' : '尚未设置';
-    $('clearKey').checked = false;
-    const state = $('status');
-    if (d.connected) {
-      state.className = 'status';
-      state.textContent = `Wi-Fi 已连接：${d.wifi_ssid} · IP ${d.wifi_ip} · API Key ${savedKeySet ? '已设置' : '未设置'}`;
-    } else {
-      state.className = 'bad';
-      state.textContent = `Wi-Fi 未连接 · API Key ${savedKeySet ? '已设置' : '未设置'}`;
-    }
+    $('#apiKey').value = '';
+    $('#apiKey').placeholder = savedKeySet ? '已保存（留空保持当前 Key）' : '尚未设置';
+    $('#clearKey').checked = false;
+    updateOnlineUi(d);
   } catch (e) {
-    $('status').className = 'bad'; $('status').textContent = '读取配置失败：' + e;
+    for (const el of [$('#sideOnline'), $('#mobileOnline'), $('#topOnline')]) {
+      if (!el) continue;
+      el.innerHTML = '<i></i>状态读取失败';
+      el.classList.add('is-offline');
+    }
+    setMessage($('#message'), '读取设备状态失败：' + (e.message || e), 'error');
   }
 }
 
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  $('save').disabled = true; $('message').textContent = '正在保存…'; $('message').style.color = '#b8cbe0';
-  const payload = {base_url: $('baseUrl').value.trim(), model: $('model').value.trim(), api_key: $('apiKey').value};
-  if ($('clearKey').checked) payload.clear_api_key = true;
-  try {
-    const res = await fetch('/api/config', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
-    const d = await res.json();
-    if (!res.ok || !d.success) throw new Error(d.error || '保存失败');
-    $('message').style.color = '#8fe3b0'; $('message').textContent = d.message || '已保存';
-    $('apiKey').value = ''; await loadConfig();
-  } catch (e) { $('message').style.color = '#ff9b9b'; $('message').textContent = e.message || String(e); }
-  finally { $('save').disabled = false; }
-});
+function setTestResult(text, kind = 'neutral') {
+  const el = $('#testResult');
+  if (!el) return;
+  el.classList.remove('is-ok', 'is-error', 'is-neutral');
+  el.classList.add(`is-${kind}`);
+  el.querySelector('span').textContent = text;
+}
 
-$('test').addEventListener('click', async () => {
-  $('test').disabled = true; $('message').style.color = '#b8cbe0'; $('message').textContent = '正在向模型发送测试请求（最多约 25 秒）…';
-  try {
-    const res = await fetch('/api/test', {method: 'POST'}); const d = await res.json();
-    if (!d.success) throw new Error(`${d.error || '连接失败'}${d.http_status ? '（HTTP ' + d.http_status + '）' : ''}`);
-    $('message').style.color = '#8fe3b0'; $('message').textContent = `模型连接成功 · ${d.latency_ms} ms · 返回：${d.reply}`;
-  } catch (e) { $('message').style.color = '#ff9b9b'; $('message').textContent = e.message || String(e); }
-  finally { $('test').disabled = false; }
-});
+function bindSettings() {
+  $('#modelForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const save = $('#save');
+    save.disabled = true;
+    setMessage($('#message'), '正在保存…', 'neutral');
+    const payload = {
+      base_url: $('#baseUrl').value.trim(),
+      model: $('#model').value.trim(),
+      api_key: $('#apiKey').value
+    };
+    if ($('#clearKey').checked) payload.clear_api_key = true;
+    try {
+      const res = await fetch('/api/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      let d;
+      try { d = await res.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + res.status + '）'); }
+      if (!res.ok || !d.success) throw new Error(d.error || '保存失败');
+      $('#apiKey').value = '';
+      setMessage($('#message'), d.message || '已保存', 'ok');
+      await loadConfig();
+    } catch (e) {
+      setMessage($('#message'), '保存失败：' + (e.message || e), 'error');
+    } finally {
+      save.disabled = false;
+    }
+  });
 
-$('wifiReset').addEventListener('click', async () => {
-  if (!confirm('确定重启进入配网模式吗？已保存的 Wi-Fi、AI 配置和库存都会保留。')) return;
-  $('wifiMessage').textContent = '正在进入配网模式…';
-  try {
-    const res = await fetch('/api/wifi/reset', {method: 'POST'}); const d = await res.json();
-    $('wifiMessage').textContent = d.message || '设备正在重启进入配网模式';
-  } catch (e) { $('wifiMessage').textContent = '请求已发送；设备可能正在重启。'; }
-});
+  $('#testModel').addEventListener('click', async () => {
+    const button = $('#testModel');
+    button.disabled = true;
+    setTestResult('正在向模型发送测试请求（最多约 25 秒）…', 'neutral');
+    try {
+      const res = await fetch('/api/test', { method: 'POST' });
+      let d;
+      try { d = await res.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + res.status + '）'); }
+      if (!d.success) throw new Error(`${d.error || '连接失败'}${d.http_status ? '（HTTP ' + d.http_status + '）' : ''}`);
+      setTestResult(`模型连接成功 · ${d.latency_ms} ms · 返回：${d.reply}`, 'ok');
+    } catch (e) {
+      setTestResult(e.message || String(e), 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('.eye').addEventListener('click', () => {
+    const key = $('#apiKey');
+    const showing = key.type === 'text';
+    key.type = showing ? 'password' : 'text';
+    $('.eye').setAttribute('aria-label', showing ? '显示 API Key' : '隐藏 API Key');
+  });
+
+  $('#wifiReset').addEventListener('click', async () => {
+    if (!confirm('确定重启进入配网模式吗？已保存的 Wi-Fi、AI 配置和库存都会保留。')) return;
+    setMessage($('#wifiMessage'), '正在进入配网模式…', 'neutral');
+    try {
+      const res = await fetch('/api/wifi/reset', { method: 'POST' });
+      const d = await res.json();
+      setMessage($('#wifiMessage'), d.message || '设备正在重启进入配网模式', d.success === false ? 'error' : 'ok');
+    } catch (e) {
+      setMessage($('#wifiMessage'), '请求已发送；设备可能正在重启进入配网模式。', 'neutral');
+    }
+  });
+
+  $('#saveInventory').addEventListener('click', async () => {
+    const msg = $('#inventoryMessage');
+    setMessage(msg, '正在校验并保存库存…', 'neutral');
+    try {
+      let payload;
+      try { payload = JSON.parse($('#inventoryJson').value); } catch (_) { throw new Error('JSON 格式无效，请检查括号、引号和逗号'); }
+      const res = await fetch('/api/inventory', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      let d;
+      try { d = await res.json(); } catch (_) { throw new Error('设备返回无法解析的响应（HTTP ' + res.status + '）'); }
+      if (!res.ok || !d.success) throw new Error(d.error || '保存失败');
+      await loadInventory(true);
+      setMessage(msg, `已保存 ${d.count} 项到设备`, 'ok');
+    } catch (e) {
+      setMessage(msg, '保存失败：' + (e.message || e), 'error');
+    }
+  });
+}
 
 async function loadInventory(fillTextarea = false) {
   try {
-    const res = await fetch('/api/inventory', {cache: 'no-store'});
+    const res = await fetch('/api/inventory', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
-    inventoryItems = (d && Array.isArray(d.items)) ? d.items : [];
-    if (fillTextarea) $('inventoryJson').value = JSON.stringify(d, null, 2);
-    $('inventoryMessage').textContent = `当前本地库存：${inventoryItems.length} 项`;
-    renderManual();
-  } catch (e) { $('inventoryMessage').textContent = '读取库存失败：' + e; }
+    if (!d || !Array.isArray(d.items)) throw new Error(d.error || '库存返回格式无效');
+    inventoryItems = adaptInventory(d.items);
+    if (fillTextarea) $('#inventoryJson').value = JSON.stringify(d, null, 2);
+    setMessage($('#inventoryMessage'), `当前本地库存：${inventoryItems.length} 项`, 'neutral');
+    renderInventory();
+    renderQuickExamples();
+  } catch (e) {
+    setMessage($('#inventoryMessage'), '读取库存失败：' + (e.message || e), 'error');
+    $('#resultCount').textContent = '读取库存失败';
+    toast('读取库存失败：' + (e.message || e), true);
+  }
 }
 
-$('saveInventory').addEventListener('click', async () => {
-  $('inventoryMessage').textContent = '正在校验并保存库存…';
-  try {
-    const payload = JSON.parse($('inventoryJson').value);
-    const res = await fetch('/api/inventory', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
-    const d = await res.json();
-    if (!res.ok || !d.success) throw new Error(d.error || '保存失败');
-    $('inventoryMessage').textContent = `已保存 ${d.count} 项到设备`;
-    await loadInventory(true); renderManual();
-  } catch (e) { $('inventoryMessage').textContent = '保存失败：' + (e.message || e); }
-});
+/* ───────────────────────── boot ───────────────────────── */
 
-loadChatHistory();
-loadConfig();
-loadInventory(true);
-</script>
+const chatBody = $('#chatBody');
+const composerInput = $('#composerInput');
+const chatSend = $('#chatSend');
+if (chatBody && composerInput && chatSend) {
+  mountConversation();
+  bindAssistant();
+  bindLocalFind();
+  bindSettings();
+  go(location.hash.slice(1) || 'assistant');
+  loadConfig();
+  loadInventory(true);
+} else {
+  // Keep a visible error if an older cached HTML and newer JS ever get mixed.
+  const el = document.createElement('pre');
+  el.textContent = 'BOX/56 UI 初始化失败：页面元素缺失。请刷新页面。';
+  document.body.appendChild(el);
+}
+
+    </script>
 </body>
 </html>

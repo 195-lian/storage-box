@@ -1,0 +1,62 @@
+/* Production-only states layered on the approved BOX/56 preview styles. */
+.bot-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bot-bubble.is-pending { border-color: #e5bf82; background: #fbf3e2; }
+.bot-bubble.is-error { border-color: #e4b5a4; background: #fbedE7; color: #7b3e2c; }
+.bot-bubble.is-local { border-color: #cddbd7; background: #eaf3ee; color: #23463a; }
+
+.chat-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.chat-actions button { min-height: 33px; padding: 0 12px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.confirm-delete { color: #fff6f3; background: #b44f36; }
+.confirm-delete:hover { background: #9c3f2a; }
+.cancel { color: #50695b; background: #edf0e6; }
+.cancel:hover { background: #e3e8db; }
+.fallback-link { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; margin-top: 8px; padding: 0 12px; border-radius: 10px; color: #f9f6ed; background: #173127; font-size: 11px; font-weight: 700; }
+.fallback-link:hover { background: #26483a; }
+.fallback-link .icon { width: 14px; height: 14px; color: var(--led); }
+
+.other-matches { margin-top: 7px; color: #86988b; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.locate-line.is-warn { color: #9b5d3e; }
+.locate-line.is-warn i { background: #e58e5c; box-shadow: 0 0 0 3px rgba(229,142,92,.14); }
+.found-badge.is-warn { color: #96542f; background: #fae5d5; }
+.found-badge.is-warn i { background: #df8754; }
+
+.locate-status { margin: -4px 1px 14px; padding: 10px 13px; border: 1px solid #b7e0cd; border-radius: 12px; display: flex; align-items: flex-start; gap: 8px; color: #246a50; background: #e7f7ee; font-size: 11px; line-height: 1.6; }
+.locate-status::before { content: ""; width: 6px; height: 6px; flex: 0 0 auto; margin-top: 5px; border-radius: 50%; background: #20ae7b; box-shadow: 0 0 0 3px rgba(32,174,123,.13); }
+.locate-status.is-error { color: #8a4a32; background: #fcf0e5; border-color: #f1c9a9; }
+.locate-status.is-error::before { background: #db8154; box-shadow: 0 0 0 3px rgba(219,129,84,.13); }
+
+button:disabled { opacity: .55; cursor: not-allowed; }
+.delete-confirm:disabled, .cancel:disabled { cursor: wait; }
+.fallback-link .icon { flex: 0 0 auto; }
+
+.form-message { min-height: 18px; margin: 11px 0 0; color: #73887a; font-size: 10.5px; line-height: 1.55; }
+.form-message.is-ok { color: #257b5b; }
+.form-message.is-error { color: #a54b31; }
+.test-result.is-ok { color: #287a5d; }
+.test-result.is-error { color: #a04d34; }
+.test-result.is-error i { background: #dc7956; }
+.test-result.is-neutral { color: #839388; }
+.connected-pill.is-warn { color: #8e5737; background: #fbe8d8; }
+.connected-pill.is-warn i { background: #d68354; }
+.connected-pill.is-offline { color: #93523c; background: #f9e6df; }
+.connected-pill.is-offline i { background: #ce6d50; }
+.online.is-offline { color: #ffb7a0; }
+.online.is-offline i { background: #ff8e72; box-shadow: 0 0 0 4px rgba(255,142,114,.12); }
+.mobile-online.is-offline { color: #a65437; }
+.mobile-online.is-offline i { background: #df7b58; box-shadow: 0 0 0 4px rgba(223,123,88,.13); }
+.status-chip.is-offline { color: #9b4d34; }
+.status-chip.is-offline i { background: #df805b; box-shadow: 0 0 0 4px rgba(223,128,91,.13); }
+
+.wifi-action .form-message { margin-top: -2px; }
+.advanced-panel[open] { padding-bottom: 20px; }
+.advanced-body { margin-top: 15px; }
+.advanced-body p { margin-top: 8px; }
+.advanced-body textarea { display: block; width: 100%; min-height: 250px; margin: 11px 0 9px; padding: 12px 13px; border: 1px solid #d3dacb; border-radius: 12px; resize: vertical; outline: none; color: #2e4236; background: #f5f3eb; font: 11px/1.55 var(--mono); tab-size: 2; }
+.advanced-body textarea:focus { border-color: #83bd9e; box-shadow: 0 0 0 3px rgba(50,225,122,.11); }
+.advanced-body .btn { min-height: 38px; }
+.advanced-body code { padding: 1px 4px; border-radius: 4px; color: #527a64; background: #edf2e9; font-family: var(--mono); font-size: 10px; }
+
+@media (max-width: 600px) {
+  .locate-status { margin-top: -2px; margin-bottom: 12px; padding: 9px 11px; font-size: 10px; }
+  .advanced-body textarea { min-height: 210px; font-size: 10px; }
+}
